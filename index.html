@@ -83,7 +83,7 @@
      여기를 고쳐도 반영되지 않습니다. 화살표가 가리키는 블록을 고치세요.
    ────────────────────────────────────────────────────────────── */
 /* v0.94 · 터치 영역·접근성·파일 지도 재생성 */
-window.APP_VERSION='v1.7.43';   /* ★ 게임 전체 버전 단일 기준 — 여기만 고치면 된다 */
+window.APP_VERSION='v1.7.44';   /* ★ 게임 전체 버전 단일 기준 — 여기만 고치면 된다 */
 /* v1.7.43 · 선수 고유번호(v0.46.5 와 같은 계산)를 맨 앞에서도 — 없으면 읽는 동안 옛 겹들이 생성 선수를 이름으로 찾다 못 찾아
    1군 · 라인업 · 로테이션을 다시 짰다(다시 열 때마다 바뀜). 뒤에서 v0.46.5 가 같은 값으로 다시 정의한다 */
 window.playerIdentityV463=function(p){
@@ -5910,7 +5910,7 @@ function openContractSheet(kind,idx){
 function longTermPanel(){
   ensureLongTermState();const g=state.owner.goal,pr=ownerGoalProgress(),b=state.stadiumBiz,last=state.owner.lastResult;
   return `<h2 class="sec" style="margin-top:14px">🏢 장기 구단 운영</h2>
-  <div class="notice"><b>구단주 신뢰도 ${Math.round(state.owner.trust)}/100</b><br>목표: ${g.label} · 현재 ${pr.text} ${pr.done?'✅':''}${last?`<br><span style="color:var(--dim)">지난 평가: ${last.done?'달성':'실패'} · ${last.progress}</span>`:''}</div>
+  <div class="notice"><b>구단주 신뢰도 ${Math.round(state.owner.trust)}/100</b><br>목표: ${g.label} · 현재 ${pr.text} ${pr.done?'✅':''}${last?`<br><span style="color:var(--dim)">지난 평가: ${last.done?'달성':'실패'} · ${last.progress}${last.rankDelta!=null?` · ${last.rank}위 신뢰도 ${last.rankDelta>0?'+':''}${last.rankDelta}`:''}</span>`:''}</div>
   <div class="notice"><b>선수단 분위기 ${teamMood()}/100 · ${moodLabel(teamMood())}</b><br>출전 기회·연봉·팀 성적에 따라 재계약과 FA 의사가 달라집니다.</div>
   <h2 class="sec" style="font-size:14px;margin-top:12px">🏟️ 구장 경영</h2>
   <div class="hint">좌석 ${b.seats.toLocaleString()}석 · 입장료 ${b.ticket.toFixed(1)}만원 · 시즌 관중 ${(state.season?.attendanceTotal||0).toLocaleString()}명</div>
@@ -6057,7 +6057,7 @@ longTermPanel=function(){
   ensureLongTermState();const g=state.owner.goal,pr=ownerGoalProgress(),b=state.stadiumBiz,last=state.owner.lastResult;
   const seatCost=stadiumUpgradeCost('seats').toFixed(1),shopCost=stadiumUpgradeCost('shop').toFixed(1),parkCost=stadiumUpgradeCost('parking').toFixed(1),vipCost=stadiumUpgradeCost('vip').toFixed(1);
   return `<h2 class="sec" style="margin-top:14px">🏢 장기 구단 운영</h2>
-  <div class="notice"><b>구단주 신뢰도 ${Math.round(state.owner.trust)}/100</b><br>목표: ${g.label} · 현재 ${pr.text} ${pr.done?'✅':''}${last?`<br><span style="color:var(--dim)">지난 평가: ${last.done?'달성':'실패'} · ${last.progress}</span>`:''}</div>
+  <div class="notice"><b>구단주 신뢰도 ${Math.round(state.owner.trust)}/100</b><br>목표: ${g.label} · 현재 ${pr.text} ${pr.done?'✅':''}${last?`<br><span style="color:var(--dim)">지난 평가: ${last.done?'달성':'실패'} · ${last.progress}${last.rankDelta!=null?` · ${last.rank}위 신뢰도 ${last.rankDelta>0?'+':''}${last.rankDelta}`:''}</span>`:''}</div>
   <div class="notice"><b>선수단 분위기 ${teamMood()}/100 · ${moodLabel(teamMood())}</b><br>계약 성공은 선수 만족도와 분위기, 구단주 신뢰도에 긍정적으로 반영됩니다.</div>
   <div class="ops-actions"><button class="btn" onclick="tradeOppId=null;tradeMyPicks=[];tradeOppPicks=[];openTradeSheet()">🔄 시즌 중 트레이드</button></div>
   <h2 class="sec" style="font-size:14px;margin-top:14px">🏟️ 구장 경영</h2>
@@ -8781,7 +8781,7 @@ dynastyHistoryHtmlV273=function(){
     최근 5년 우승 ${d.recentTitles}회 · 가을야구 ${d.recentPlayoffs}회<br>
     우승 ${d.titles}회 · 정규시즌 1위 ${d.pennants}회 · 통산 ${d.totalWins}승<br>
     ${missions.map(m=>`${m.done?'✅':'⬜'} ${m.label} <span style="color:var(--dim)">${m.progress}${st.unlocked[m.id]?` · ${st.unlocked[m.id]}년차`:''}</span>`).join('<br>')}
-  </div>${goalHist.length?`<div class="reveal"><div class="lbl">🏢 구단주 목표 평가</div>${goalHist.slice(0,8).map(x=>`${x.done?'✅':'❌'} ${x.year}년차 · ${x.label} · ${x.progress} <span style="color:var(--dim)">신뢰 ${x.trustDelta>0?'+':''}${x.trustDelta}</span>`).join('<br>')}</div>`:''}`;
+  </div>${goalHist.length?`<div class="reveal"><div class="lbl">🏢 구단주 목표 평가</div>${goalHist.slice(0,8).map(x=>`${x.done?'✅':'❌'} ${x.year}년차 · ${x.label} · ${x.progress} <span style="color:var(--dim)">신뢰 ${x.trustDelta>0?'+':''}${x.trustDelta}${x.rankDelta!=null?` · ${x.rank}위 ${x.rankDelta>0?'+':''}${x.rankDelta}`:''}</span>`).join('<br>')}</div>`:''}`;
 };
 dynastyQuickCardV275=function(){
   try{const d=updateDynastyStateV273(false),st=ensureDynastyStateV273(),peak=dynastyPeakV285(st),missions=dynastyMissionsV273(d),next=missions.find(m=>!m.done);
@@ -39886,8 +39886,33 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG"
   window.ownerTrustMulV1741 = function(){ return 1 + trustStep(trust()); };
   window.ownerTrustNoteV1741 = function(){
     var t = trust(), s = trustStep(t);
-    return '<br>구단주 신뢰도 ' + t + ' → 지원금 ' + (s > 0 ? '+' : s < 0 ? '−' : '±') + Math.round(Math.abs(s) * 100) + '% (80 이상 +10% · 60~79 그대로 · 40~59 −5% · 40 미만 −10%)';
+    return '<br>구단주 신뢰도 ' + t + ' → 지원금 ' + (s > 0 ? '+' : s < 0 ? '−' : '±') + Math.round(Math.abs(s) * 100) + '% (80 이상 +10% · 60~79 그대로 · 40~59 −5% · 40 미만 −10%)<br>시즌 끝 순위도 신뢰도에: 1~3위 +3 · 4~5위 +1 · 6~7위 −3 · 8위 아래 −8';
   };
+
+  /* ── v1.7.44 · 시즌 끝 순위도 신뢰도에(사용자 2026-11-25): 1~3위 +3 · 4~5위 +1 · 6~7위 −3 · 8위 아래 −8. 구단주 목표 평가와 같이 한 해 한 번 ──
+     목표가 자금 · 관중 차례인 해엔 꼴찌여도 달성돼 신뢰도가 늘 높았다 */
+  function rankDelta(r){ return r <= 3 ? 3 : r <= 5 ? 1 : r <= 7 ? -3 : -8; }
+  window.ownerRankDeltaV1744 = rankDelta;
+  var baseGoal = window.evaluateOwnerGoal;
+  if(typeof baseGoal === 'function'){
+    var eg = function(){
+      var y = +state.year || 1, was = state.owner && +state.owner.lastEvaluatedYear === y;
+      var r = baseGoal.apply(this, arguments);
+      try{
+        if(!was && r && +r.year === y && r.rankDelta == null && seasonOver()){
+          var rk = rankOrder().indexOf(state.myTeam) + 1;
+          if(rk > 0){
+            var d = rankDelta(rk);
+            state.owner.trust = Math.max(1, Math.min(100, (+state.owner.trust || 0) + d));   /* 0 이면 다른 곳의 '|| 70' 이 70 으로 되돌려서 1 이 바닥 */
+            r.rank = rk; r.rankDelta = d;
+            try{ pushClubNews('🏢 구단주 순위 평가', '정규시즌 ' + rk + '위 · 신뢰도 ' + (d > 0 ? '+' : '') + d + ' → ' + Math.round(state.owner.trust)); }catch(_){ }
+          }
+        }
+      }catch(e){ console.error(V + ' 순위 평가:', e); }
+      return r;
+    };
+    window.evaluateOwnerGoal = eg; try{ evaluateOwnerGoal = eg; }catch(_){ }
+  }
 
   /* ── ⑥ 전반기 중간 평가 ── */
   function pace(){
@@ -39909,7 +39934,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG"
       if(state.owner.lastEvaluatedYear === y) return null;          /* 시즌 결산이 이미 끝났으면 안 함 */
       var p = pace(); if(!p) return null;
       var d = p.good ? 2 : -2;
-      state.owner.trust = Math.max(0, Math.min(100, (+state.owner.trust || 70) + d));
+      state.owner.trust = Math.max(1, Math.min(100, (+state.owner.trust || 70) + d));
       M = state.owner.midV1741 = {year:y, good:p.good, delta:d, label:state.owner.goal.label, text:p.text};
       try{ pushClubNews('🏢 구단주 중간 평가 ' + (p.good ? '— 순조롭다' : '— 걱정된다'), M.label + ' · ' + p.text + ' · 신뢰도 ' + (d > 0 ? '+' : '') + d); }catch(_){ }
       try{ save(); }catch(_){ }
@@ -39921,7 +39946,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG"
     var M = state.owner && state.owner.midV1741;
     if(!M || M.year !== (+state.year || 1)) return '';
     return '<div class="seg"><div class="sh">🏢 구단주 중간 평가</div><div class="row"><span>' + esc(M.label) + '</span><span>' + (M.good ? '✅ 순조롭다' : '⚠ 걱정된다') + '</span></div>'
-      + '<div class="dim">' + esc(M.text) + ' · 신뢰도 ' + (M.delta > 0 ? '+' : '') + M.delta + ' → ' + trust() + '<br>시즌이 끝나면 목표를 평가하고, 신뢰도에 따라 다음 시즌 모기업 지원금이 ±10%까지 바뀝니다.</div></div>';
+      + '<div class="dim">' + esc(M.text) + ' · 신뢰도 ' + (M.delta > 0 ? '+' : '') + M.delta + ' → ' + trust() + '<br>시즌이 끝나면 목표와 순위를 평가하고, 신뢰도에 따라 다음 시즌 모기업 지원금이 ±10%까지 바뀝니다.</div></div>';
   }
   var baseFin = window.finishDay;
   if(typeof baseFin === 'function'){
