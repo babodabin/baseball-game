@@ -83,7 +83,14 @@
      여기를 고쳐도 반영되지 않습니다. 화살표가 가리키는 블록을 고치세요.
    ────────────────────────────────────────────────────────────── */
 /* v0.94 · 터치 영역·접근성·파일 지도 재생성 */
-window.APP_VERSION='v1.7.42';   /* ★ 게임 전체 버전 단일 기준 — 여기만 고치면 된다 */
+window.APP_VERSION='v1.7.43';   /* ★ 게임 전체 버전 단일 기준 — 여기만 고치면 된다 */
+/* v1.7.43 · 선수 고유번호(v0.46.5 와 같은 계산)를 맨 앞에서도 — 없으면 읽는 동안 옛 겹들이 생성 선수를 이름으로 찾다 못 찾아
+   1군 · 라인업 · 로테이션을 다시 짰다(다시 열 때마다 바뀜). 뒤에서 v0.46.5 가 같은 값으로 다시 정의한다 */
+window.playerIdentityV463=function(p){
+  if(!Array.isArray(p))return null;
+  for(var i=p.length-1;i>=0;i--){var x=p[i];if(x&&typeof x==='object'&&!Array.isArray(x)&&x._v463===1)return x.id||null;}
+  return null;
+};
 window.GAME_VERSION=window.APP_VERSION;
 window.applyGameVersion=function(){
   const v=window.APP_VERSION;
@@ -1717,6 +1724,24 @@ function genName(seed){
   const given=GIVEN_NAMES[(n*37 + Math.floor(n/SURNAMES.length)*13)%GIVEN_NAMES.length];
   return s+given;
 }
+/* v1.7.43 · 지금 리그(선수단 · FA · 드래프트 명단)에 있는 이름은 피함 — 투수 기록이 이름으로 저장돼 한 팀 같은 이름이면 합쳐졌다 */
+const _genNameRawV1743=genName;
+genName=function(seed){
+  const n0=Math.abs(Math.trunc(Number(seed)||0));
+  let used=null;
+  try{
+    if(state&&state.players){
+      used=new Set();
+      const add=p=>{if(p){used.add(p[0]);used.add(p[1]);}};
+      Object.values(state.players).forEach(t=>{(t.bat||[]).forEach(add);(t.pit||[]).forEach(add);});
+      const m=state.season&&state.season.market;
+      if(m){(m.fa||[]).forEach(x=>add(x&&x.data));(m.draft||[]).forEach(x=>add(x&&x.data));}
+    }
+  }catch(_e){used=null;}
+  let name=_genNameRawV1743(n0);
+  for(let k=1;used&&used.has(name)&&k<400;k++)name=_genNameRawV1743(n0+k*7919);
+  return name;
+};
 function genBackupBat(teamBat, seed){
   // 주전 평균에서 약간 낮춘 백업 야수
   const avg = k => Math.round(teamBat.reduce((s,p)=>s+p[k],0)/teamBat.length);
@@ -2070,6 +2095,19 @@ function prepareSlotTeamsV466(i){
 
 let store = loadStore();
 let state = store.slots[store.active];
+/* v1.7.43 · 저장을 읽자마자 1군 · 라인업 · 로테이션을 적어 둔다 — 뒤쪽 load-keep-v1743 에서 되돌림 */
+window.__keepSigV1743=function(t){return ['bat','pit'].map(function(k){return (t&&t[k]||[]).map(function(p){return (p&&p[0])+'#'+(window.playerIdentityV463(p)||'');}).join(',');}).join('|');};
+try{
+  if(state&&state.myTeam&&state.players){
+    const keep={slot:store.active,my:state.myTeam,teams:{}},cp=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
+    Object.keys(state.players).forEach(tid=>{
+      const t=state.players[tid],o={sig:window.__keepSigV1743(t),role:(t.pit||[]).map(p=>p&&p[2])};
+      ['squadLevel','lineups','rotOrder','pitchPlan'].forEach(g=>{if(state[g]&&typeof state[g]==='object')o[g]=cp(state[g][tid]);});
+      keep.teams[tid]=o;
+    });
+    window.__keepV1743=keep;
+  }
+}catch(e){console.error('v1.7.43 선수단 적어 두기:',e);}
 try{syncLeagueTeamsV466();}catch(e){console.error('v0.46.6 초기 리그 정합:',e);}
 function loadStore(){
   let current=null;
@@ -7016,6 +7054,8 @@ function aiTrimBalanced(teamId,target=AI_TARGET_ROSTER){
   }
 }
 function rebalanceAiRoster(teamId){
+  /* v1.7.43 · 페이지를 읽는 동안엔 안 돎 — 아래 v0.30 판(45명)으로 바뀌기 전에 불리면 저장된 AI 구단을 26명에 맞추느라 신인 · 가상 선수를 지웠다(다시 열 때마다) */
+  if(document.readyState!=='complete') return;
   if(state.mode!=='sim'||teamId===state.myTeam||!state.players?.[teamId]) return;
   const t=state.players[teamId];
   t.age=t.age||{bat:[],pit:[]}; t.age.bat=t.age.bat||[]; t.age.pit=t.age.pit||[];
@@ -8192,6 +8232,9 @@ ensureSquadState=function(){
 // v0.28.2 이전에 시작한 1년차 저장에도 신인을 중복 없이 추가한다.
 function ensureVerifiedRosterV283(){
   if(!state.players||(+state.year||1)!==1)return 0;
+  /* v1.7.43 · 이미 2026 신인이 들어 있는 저장이면 안 함 — 1년차 저장을 다시 열 때마다 이적 · 방출된 선수가 원래 팀에 또 생겼다 */
+  {const names=new Set();Object.values(state.players).forEach(t=>['bat','pit'].forEach(k=>(t[k]||[]).forEach(p=>{if(p){names.add(p[0]);names.add(p[1]);}})));
+   if(Object.values(VERIFIED_ROOKIES_2026_V283).some(r=>['bat','pit'].some(k=>(r[k]||[]).some(x=>names.has(x[1])))))return 0;}
   let added=0;
   if(!state.squadLevel)state.squadLevel={};
   Object.entries(REAL_2026_SUPPLEMENTS).forEach(([teamId,rows])=>{
@@ -15920,7 +15963,7 @@ input,select,textarea{font-size:16px;max-width:100%;}
 
   migrateAllV3419();
   forceVersionV3419();
-  setTimeout(function(){migrateAllV3419();forceVersionV3419();},150);
+  setTimeout(function(){if(!window.LOAD_KEEP_V1743)migrateAllV3419();forceVersionV3419();},150);   /* v1.7.43 · 선수단을 되돌렸으면 다시 짜지 않음 */
   setTimeout(forceVersionV3419,1000);
 })();
 </script>
@@ -24943,6 +24986,34 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
   [100,500,1500,4000].forEach(function(ms){setTimeout(function(){stableHeader111();version111();},ms);});
 })();
 </script>
+<!-- v1.7.43 · 다시 열 때 1군 · 라인업 · 로테이션 지키기 -->
+<script id="load-keep-v1743">
+/* 여기까지의 옛 복구 겹(v0.31.7 마무리 → 불펜 · v0.34.12 우리 팀 전원 1군 + 라인업 다시 · v0.34.13 점검 · v0.34.19 1군 다시 · v0.46 깨진 선수단 복구)이
+   앱을 열 때마다 멀쩡한 저장의 1군 · 라인업 · 로테이션 · 투수 계획 · 마무리를 다시 짰다.
+   저장을 읽자마자 적어 둔 값(__keepV1743)으로 되돌린다 — 선수단(사람 · 순서)이 저장 그대로인 구단만. 이 뒤의 겹은 예전처럼 동작. ?nov1743 으로 끔 */
+(function(){
+  'use strict';
+  var K = window.__keepV1743; window.__keepV1743 = null;
+  if(!K || String(location.search || '').indexOf('nov1743') >= 0) return;
+  try{
+    if(!state || !state.players || K.slot !== store.active || K.my !== state.myTeam) return;   /* v0.30 이 칸을 새 객체로 바꾸므로 칸 번호로 비교 */
+    var n = 0;
+    Object.keys(K.teams).forEach(function(tid){
+      var k = K.teams[tid], t = state.players[tid]; if(!t) return;
+      if(window.__keepSigV1743(t) !== k.sig) return;
+      (t.pit || []).forEach(function(p, i){ if(k.role[i] && p[2] !== k.role[i]) p[2] = k.role[i]; });
+      ['squadLevel', 'lineups', 'rotOrder', 'pitchPlan'].forEach(function(g){
+        if(!(g in k)) return;
+        if(!state[g] || typeof state[g] !== 'object') state[g] = {};
+        if(k[g] === null || k[g] === undefined){ if(g === 'squadLevel') return; if(g === 'pitchPlan') delete state[g][tid]; else state[g][tid] = null; }
+        else state[g][tid] = k[g];
+      });
+      n++;
+    });
+    window.LOAD_KEEP_V1743 = n;
+  }catch(e){ console.error('v1.7.43 선수단 지키기:', e); }
+})();
+</script>
 <!-- v1.0.11 · 장효조 사진 + 프런트 실깜빡임 원인 보정 END -->
 
 
@@ -28983,6 +29054,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
       if(ev === 'freeze') amt = 0;
       state.money += amt;
       out.support = amt;
+      try{ out.trustMul = typeof window.ownerTrustMulV1741 === 'function' ? window.ownerTrustMulV1741() : 1; }catch(_){ }
       item('모기업 지원(다음 시즌분)', amt);
       out.lines.push('🏢 모기업 지원금(' + next + '년차) ' + money(amt)
         + (next <= r.guaranteeYears ? '' : ' · 모기업 ' + healthWord(P.health)));
@@ -28994,6 +29066,19 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
   /* ── 시즌 결산 화면: 돈 이야기를 표 하나로 ──────────────────
      원래는 기본 정산 줄(순위 분배금·연봉) · FA 분할금 줄 · 시상 상금 줄 · 구단 경영 줄이 따로따로 붙었다.
      순위·포스트시즌 기록은 그대로 두고, 그 아래를 "들어온 돈 / 나간 돈 / 잔고 / 할 일" 로 바꿔 그린다. */
+  /* v1.7.43 · 왕조 미션 신뢰도 보상은 결산 뒤에 붙는다 — 올라간 신뢰도로 지원금을 한 번 맞춘다 */
+  function trustFix(){
+    var e = state.season && state.season.econV14;
+    if(!eco() || !e || e.trustFixed || !(e.support > 0) || !(e.trustMul > 0)) return;
+    e.trustFixed = 1;
+    var m = 1; try{ m = typeof window.ownerTrustMulV1741 === 'function' ? window.ownerTrustMulV1741() : 1; }catch(_){ }
+    if(!(m > e.trustMul)) return;
+    var now = R1(e.support / e.trustMul * m), diff = R1(now - e.support); if(!(diff > 0)) return;
+    state.money += diff; e.support = now; e.trustMul = m;
+    (e.items || []).forEach(function(x){ if(x.label === '모기업 지원(다음 시즌분)') x.amt = now; });
+    e.lines = (e.lines || []).map(function(x){ return x.indexOf('🏢 모기업 지원금(') === 0 ? x + ' → ' + money(now) + '(미션 신뢰도)' : x; });
+    try{ save(); }catch(_){ }
+  }
   function tidySeasonDone(box){
     var s = state.season || {}, out = s.econV14 || {items:[], alerts:[]};
     var html = box.innerHTML, cut = html.indexOf('💰 순위 분배금');
@@ -29034,7 +29119,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
     window.renderSeasonDone = function(){
       var r = baseDone.apply(this, arguments);
       try{
-        settle();
+        settle(); trustFix();
         var box = document.getElementById('seasonDoneText');
         if(box && !box.querySelector('[data-econ-v14]')) tidySeasonDone(box);
         refreshHeader();
