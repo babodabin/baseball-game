@@ -265,6 +265,25 @@ window.applyGameVersion=function(){
     if(splitComplete){
       metaText = unpackMaybe(meta);
       for(var j=0;j<NSLOT;j++) slotText[j] = unpackMaybe(partRaw[j]);
+      /* v1.7.44 · 깨진 슬롯 하나 때문에 저장 전체가 빈 칸이 되던 것 — 그 슬롯만 비우고, 원본은 __broken 에 남기고,
+         열린 뒤 자동 백업(IndexedDB)으로 되찾기를 묻는다(save-rescue-v1744) */
+      var broken = [];
+      for(var b=0;b<NSLOT;b++){
+        var okSlot = false;
+        try{ okSlot = slotText[b] != null && (JSON.parse(slotText[b]), true); }catch(_){ okSlot = false; }
+        if(!okSlot){
+          broken.push(b);
+          try{ rawSet.call(localStorage, PART + b + '__broken', partRaw[b]); }catch(_){ }
+          slotText[b] = 'null';
+        }
+      }
+      var metaOk = false; try{ metaOk = metaText != null && (JSON.parse(metaText), true); }catch(_){ }
+      if(!metaOk){ broken.push('meta'); metaText = null; }
+      if(broken.length){
+        window.SAVE_BROKEN_V1744 = broken; console.error('v1.7.44 깨진 저장 조각:', broken);
+        /* 열린 뒤 빈 슬롯이 저장돼도 되찾기를 계속 묻도록 기억(되찾거나 '다시 묻지 않기'를 누를 때까지) */
+        try{ var old = JSON.parse(rawGet.call(localStorage, 'ourteam_broken_v1744') || '[]'); broken.forEach(function(x){ if(old.indexOf(x) < 0) old.push(x); }); rawSet.call(localStorage, 'ourteam_broken_v1744', JSON.stringify(old)); }catch(_){ }
+      }
       return;
     }
     // 나뉘기 전 저장을 옮겨 담는다 (한 번만 일어난다)
@@ -22194,8 +22213,8 @@ window.jumpOffseasonTaskV66=function(key){
   }
 
   window.addEventListener('load',function(){
-    var v=encodeURIComponent(window.APP_VERSION||'dev');
-    navigator.serviceWorker.register('sw.js?v='+v).then(function(reg){
+    /* v1.7.44 · 캐시 이름 = APP_VERSION(어플점검 규칙의 모양 그대로) */
+    navigator.serviceWorker.register('sw.js?v='+APP_VERSION).then(function(reg){
       if(reg.waiting && navigator.serviceWorker.controller) showBar(reg);
       reg.addEventListener('updatefound',function(){
         var sw=reg.installing;
@@ -39972,6 +39991,179 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG"
 })();
 </script>
 <!-- v1.7.41 END -->
+
+<!-- v1.7.44 · 앱 안 업데이트 기록 -->
+<script id="updates-v1744">
+/* 어플점검 규칙(2026-11-28): 올릴 때마다 여기 맨 위에 한 줄 [날짜, 버전, 바뀐 것] — 버전은 APP_VERSION 과 같게.
+   설정 창 맨 아래 [📜 업데이트 기록] 버튼으로 봄. v1.7.0 이전은 git 기록에만. ?nov1744u 로 끔 */
+var UPDATES = [
+  ['2026-11-25', 'v1.7.44', "구단주 신뢰도에 시즌 끝 순위 반영 · 앱 안 업데이트 기록(설정 → 📜 업데이트 기록)"],
+  ['2026-11-25', 'v1.7.43', "다시 열 때 AI 선수 사라짐 · 1군/라인업 초기화 고침 · 같은 이름 · 미션 신뢰도 지원금"],
+  ['2026-11-12', 'v1.7.42', "특기: 선수 자료에 저장(동명이인) · 강철 체력 선발만 · 승부처 제구 2점 차 · 맞는 특기만"],
+  ['2026-10-26', 'v1.7.41', "특기(개인 훈련) · 구단주 신뢰도 → 모기업 지원금 · 전반기 중간 평가"],
+  ['2026-10-07', 'v1.7.40', "GitHub 동기화 끔(기기의 토큰 지움) — 사용자 요청"],
+  ['2026-10-07', 'v1.7.39', "GitHub 비공개 저장소 동기화(오프라인 우선·재시도·충돌 고르기·받기) · 오류 안내 줄 · 탭 좌우 넘기기"],
+  ['2026-10-07', 'v1.7.38', "기록실에 기간 선수상(올해·전반기·월간·주간, 우리 팀 횟수)"],
+  ['2026-10-07', 'v1.7.37', "실황 업데이트(실제 KBO 명단 2026-10-07 — 이적·빠짐·새 선수, 우리 팀 알림) · 실황에서 실제 선수 트레이드·FA 막음, 오프시즌 성장 안 함"],
+  ['2026-10-07', 'v1.7.36', "스타 선수 수 제한(국내 OVR80+ 4명이면 FA·트레이드로 더 못 데려옴) · AI 빚 지원 30억부터 · 감독 궁합(★ 한 단계쯤, 감독 시장·분석 줄 표시) · FA 보상(A급 선수 1 + 연봉 3배 · B급 선수 2 + 연봉 2배, 보호 18/22명, 우리·AI 모두) · 트레이드 한 번에 A급 2 · A+B 3까지 · 팀 전체 스타 한도는 끔 · 은퇴·방출 찜하기(이유·이적 표시, 3단계에서 계약, AI 못 데려감) · 실력 은퇴는 그 시즌 주로 2군이던 선수만"],
+  ['2026-10-07', 'v1.7.35', "경기 기록 타자 표를 세로 화면 폭에 맞춤"],
+  ['2026-10-07', 'v1.7.34', "상세 경기 기록(타자·투수·득점 장면) · 전반기 결산(성적·순위·선수 순위) · 맨 위 뉴스 띠는 리그 모든 경기 점수 · 여러 경기 멘트 승패 정확히 · 지난 경기 점수 → 1회~9회 경기 내용 + 기록 표 · 스포츠 뉴스 칸 → 앵커 뉴스 · 제목 누르면 시작 화면(경기 탭 세 번 없앰) · 시작 화면 원래 색 · 전체 뉴스와 스포츠 뉴스를 한 창으로 · 우리 수훈 선수는 경기 기록에서 작게 · 10경기·한 달 총평 되살림(v1.7.33 에서 잘못 뺌) · 경기 뉴스 30개까지 · 10경기 버튼 → 한 주(6경기) · 주간 총평"],
+  ['2026-10-07', 'v1.7.33', "경기 후 바로 스포츠 뉴스(경기 내용은 점수를 눌러서) · 리그 전체 오늘·이번 주·이번 달·전반기·올해의 선수(상금 · 능력치) · 무료 계약 → 방출 계약"],
+  ['2026-10-07', 'v1.7.32', "작은 할 일 — 마무리는 세이브 상황 이닝 첫 타자부터 · 오프시즌 FA 칸 닫는 태그 원인 · 은퇴 번복은 은퇴 발표 명단만 · 확장 자동 지명은 필요 자리 먼저 · 창단 글 10팀"],
+  ['2026-10-07', 'v1.7.31', "경기 직후 창을 사용자 순서로(이번 경기·점수 내용·스포츠 뉴스·다음 경기·감독·게임 스타일) · 경기 탭 맨 위는 지난 경기 점수"],
+  ['2026-10-07', 'v1.7.30', "경기 탭(지난 경기·스포츠 뉴스·다음 경기 정보) · 여러 경기 총평 · 앵커 옆 색 · FA 등급 이름 · 맨 위 로고 · 시작 화면 팀 고르기 · 경기 탭 3번"],
+  ['2026-10-07', 'v1.7.29', "맨 위 야구장 띠 · 뉴스 속보 띠 · 스포츠 뉴스 · 시즌 결산 특집(시상식·기록실) · 사진 넣기(내 휴대폰에만) · 점수판 H·E · 글씨 커짐 방지 · 사진 묶음 불러오기(앵커·야구장 여러 장, 매번 무작위) · 사진 묶음을 긴급 앵커·스포츠 앵커·첫 화면 야구장으로 나눔 · 맨 위 띠는 그림 · 경기 후 뉴스 창 저절로(한 경기 · 여러 경기 묶음 · 켜기/끄기) · 맨 위 줄은 돈만"],
+  ['2026-10-07', 'v1.7.28', "외국인 스카우트 스타일(타자·투수·속도) · 시즌 중 교체 2번·115경기까지(찾기→준비→고르기) · AI도 같은 규칙"],
+  ['2026-10-06', 'v1.7.27', "각성(잠재력 돌파) 뺌"],
+  ['2026-10-06', 'v1.7.26', "신인 스카우트 규칙 없앰 — 후보 44명 정보 전원 공개 · 스카우트는 외국인만 · 각성·필요 표시 유지"],
+  ['2026-10-06', 'v1.7.25', "외국인 첫 계약 1년·최대 14억(아시아 2.8억) · 후보 5+3 · 섞기 규칙 · 해외 진출·결렬 · 트레이드 3+1 · 시즌 중 교체(우리·AI)"],
+  ['2026-10-06', 'v1.7.24', "스카우트 하나로(등급 삭제) · 성향(우리 보드 24명) · 각성 · 시즌 드래프트 보드 길 · 후보 줄 '필요'"],
+  ['2026-10-06', 'v1.7.23', "AI 1군을 우리 감독 규칙으로 · AI 45명(육성 선수) · 돈이 모자라면 연봉 정리 · 모기업 특별지원 · 드래프트 전 방출"],
+  ['2026-10-06', 'v1.7.22', "AI 구단 돈을 우리와 같은 공식으로 · 시즌 끝 결산 · FA 분할금"],
+  ['2026-10-06', 'v1.7.21', "드래프트 잠재력 등급 · AI 는 잠재력 보고 지명 · 신인 성장형 고침"],
+  ['2026-10-06', 'v1.7.20', "성장 다시 짜기(실제 OVR 에) · 어린 1군 선수 체력 부족 · 코치를 1군·2군 창으로 · 변화구 코치 부호"],
+  ['2026-10-06', 'v1.7.19', "옛 구단에 가상 외국인 4명 · AI 외국인 실력을 실제 평균에"],
+  ['2026-10-06', 'v1.7.18', "감독 운영·1·2군 조정이 실제 플레이에서 꺼져 있던 것 · TODO 전체 대조"],
+  ['2026-10-06', 'v1.7.17', "외국인 4명 한도 버그 · 외국인 FA 는 외국인 길로 · 신인 드래프트 창 · 레전드 위로"],
+  ['2026-10-06', 'v1.7.16', "외국인은 모두 외국인 스카우트 창에 (우리·다른 구단 외국인)"],
+  ['2026-10-06', 'v1.7.15', "불러온 첫 화면 사진 · 레전드·드래프트·훈련이 운영 모든 칸에 보이던 문제"],
+  ['2026-10-05', 'v1.7.14', "신인 지명 뒤 화면이 튀지 않게(드래프트 제목 자리 고정)"],
+  ['2026-10-05', 'v1.7.13', "외국인 스카우트 창 · 무료 계약에 은퇴 선수 · 진행 줄 스타일"],
+  ['2026-10-05', 'v1.7.12', "운영 6칸 · 1군/2군 창 · 상태 줄 · 연봉 협상 겹침 — 화면·계약 정리 끝"],
+  ['2026-10-05', 'v1.7.11', "트레이드 — 팀 처지별 가치(우승 경쟁 · 보통 · 리빌딩)"],
+  ['2026-10-05', 'v1.7.10', "새로고침 14초 → 1.4초 · 시즌 2/3 점검 다시 보기"],
+  ['2026-10-05', 'v1.7.9', "96경기에서 무조건 멈춤 · 트레이드 제안은 웬만하면 성사되게"],
+  ['2026-10-05', 'v1.7.8', "시즌 2/3 점검(시작할 때) · 트레이드 제안은 맞는 것만"],
+  ['2026-10-05', 'v1.7.7', "8월 말 점검 · 트레이드 화면에 필요한 선수"],
+  ['2026-10-05', 'v1.7.6', "FA 3단계 · 우리팀 재계약 · 무료 계약 · 은퇴는 오프시즌 시작에"],
+  ['2026-10-05', 'v1.7.5', "경기 진행 버튼 고정 — 메뉴 바로 위 한 줄 · 속도 — 불펜 역할·팀 분석이 더한 계산 줄임(+61ms → +20ms)"],
+  ['2026-10-05', 'v1.7.4', "팀을 분석하는 감독 — 우리 팀 · AI 모두 · 불펜 헛바퀴 이동 끔 — 2군은 이유 있을 때만"],
+  ['2026-10-05', 'v1.7.3', "감독 자동 운영 — 성향은 쓰는 방식, ★은 판단"],
+  ['2026-10-05', 'v1.7.2', "부상 정도 · 장기 부상 · 예외 상황 · 부상 결과 · 장기 부상 알림 — [감독에게 맡기기] / [직접 고르기] · 부상 복귀 때 잘하던 대체 선수는 감독이 남김 · 구단 탭 최근 소식을 누르면 10개"],
+  ['2026-10-05', 'v1.7.1', "장기 부진은 최근 성적으로 — 타자 20경기 · 선발 25경기 · 불펜 부진 교체(우리 팀) · AI 타자 부진은 4단계로 · 2군은 억지로 돌리지 않음 — 출장 비율은 피로 규칙으로만"],
+  ['2026-10-05', 'v1.7.0', "불펜 역할 — 마무리 · 필승조 · 추격조 · 패전조"]
+];
+(function(){
+  'use strict';
+  window.UPDATES = UPDATES;
+  if(String(location.search || '').indexOf('nov1744u') >= 0) return;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  window.openUpdatesV1744 = function(){
+    try{
+      var sh = document.getElementById('sheet'), mk = document.getElementById('mask'); if(!sh) return;
+      sh.innerHTML = '<div class="top"><div class="pname">📜 업데이트 기록</div><button class="close" onclick="closeSheet()">✕</button></div>'
+        + '<div class="hint" style="margin:4px 0 10px">지금 버전 <b>' + esc(window.APP_VERSION) + '</b> · 최근 ' + UPDATES.length + '개</div>'
+        + UPDATES.map(function(u){ return '<div class="reveal" style="margin-bottom:8px"><div class="lbl">' + esc(u[1]) + ' · ' + esc(u[0]) + (u[1] === window.APP_VERSION ? ' · 지금' : '') + '</div>' + esc(u[2]) + '</div>'; }).join('')
+        + '<button class="btn ghost" onclick="closeSheet()">닫기</button>';
+      if(mk) mk.classList.add('on'); sh.scrollTop = 0;
+    }catch(e){ console.error('v1.7.44 업데이트 기록:', e); }
+  };
+  /* 어플점검 ★업데이트기록: 버전이 화면에 늘 보임 — 맨 위 돈 줄 옆에 작게 */
+  function verTag(){
+    try{
+      var line = document.querySelector('header .subline'); if(!line || line.querySelector('.ver-v1744')) return;
+      var e = document.createElement('span');
+      e.className = 'ver-v1744'; e.textContent = window.APP_VERSION;
+      e.style.cssText = 'margin-left:8px;font-size:10px;font-weight:600;opacity:.55;white-space:nowrap';
+      var left = line.querySelector('#subLeft'); if(left && left.parentNode === line) left.insertAdjacentElement('afterend', e); else line.insertBefore(e, line.firstChild);
+    }catch(_){ }
+  }
+  var baseHdr = window.refreshHeader;
+  if(typeof baseHdr === 'function'){
+    var rh = function(){ var r = baseHdr.apply(this, arguments); verTag(); return r; };
+    window.refreshHeader = rh; try{ refreshHeader = rh; }catch(_){ }
+  }
+  if(document.readyState === 'complete') verTag(); else window.addEventListener('load', verTag);
+  var base = window.openGameSettingsV462;
+  if(typeof base === 'function'){
+    var os = function(){
+      var r = base.apply(this, arguments);
+      try{
+        var sh = document.getElementById('sheet');
+        if(sh && !sh.querySelector('.upd-v1744')){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn ghost upd-v1744'; b.style.marginTop = '10px';
+          b.textContent = '📜 업데이트 기록 · ' + window.APP_VERSION;
+          b.onclick = function(){ window.openUpdatesV1744(); };
+          var last = sh.querySelector('button.btn:last-of-type');
+          if(last && last.parentNode) last.parentNode.insertBefore(b, last); else sh.appendChild(b);
+        }
+      }catch(e){ console.error('v1.7.44 업데이트 기록 버튼:', e); }
+      return r;
+    };
+    window.openGameSettingsV462 = os; try{ openGameSettingsV462 = os; }catch(_){ }
+  }
+})();
+</script>
+<!-- v1.7.44 updates END -->
+
+<!-- v1.7.44 · 깨진 저장 되찾기 -->
+<script id="save-rescue-v1744">
+/* 어플점검 ★저장버전: 깨진 저장은 직전 본으로 되찾기. 저장 조각이 깨졌으면(SAVE_BROKEN_V1744) 자동 백업 중
+   그 슬롯이 멀쩡한 가장 최근 것을 골라 "되찾기"를 묻는다. 되찾기 = 그 백업 전체로 되돌림(백업은 5개 슬롯을 한 번에 담음) */
+(function(){
+  'use strict';
+  var B = window.SAVE_BROKEN_V1744;
+  if(!B || !B.length){ try{ B = JSON.parse(localStorage.getItem('ourteam_broken_v1744') || '[]'); }catch(_){ B = []; } }
+  if(!B || !B.length) return;
+  function forget(){ try{ localStorage.removeItem('ourteam_broken_v1744'); }catch(_){ } }
+  window.forgetBrokenV1744 = function(){ forget(); closeSheet(); };
+  function okIn(row){
+    try{
+      var o = JSON.parse(row.data), C = window.SaveCodecV96;
+      return B.every(function(k){ var s = o[k === 'meta' ? 'meta' : 's' + k]; if(typeof s !== 'string') return false; var t = C && C.isPacked(s) ? C.unpack(s) : s; JSON.parse(t); return true; });
+    }catch(_){ return false; }
+  }
+  function ask(){
+    var names = B.map(function(k){ return k === 'meta' ? '슬롯 목록' : (k + 1) + '번 슬롯'; }).join(', ');
+    var A = window.AutoBackupV96;
+    var go = function(rows){
+      var r = (rows || []).filter(okIn)[0];
+      var sh = document.getElementById('sheet'), mk = document.getElementById('mask'); if(!sh) return;
+      sh.innerHTML = '<div class="top"><div class="pname">⚠️ 저장이 깨졌습니다</div><button class="close" onclick="closeSheet()">✕</button></div>'
+        + '<div class="reveal">' + names + ' 저장을 읽지 못했습니다. 다른 슬롯은 그대로입니다.<br>깨진 원본은 기기에 따로 남겨 두었습니다.</div>'
+        + (r ? '<div class="reveal">자동 백업 <b>' + A.when(r.at) + '</b> (' + (r.ver || '') + ' · ' + (r.reason || '') + ')으로 되찾을 수 있습니다.<br><span style="color:var(--dim)">백업 시점 이후 진행은 사라집니다.</span></div>'
+             + '<button class="btn" id="rescueBtnV1744">이 백업으로 되찾기</button>'
+           : '<div class="reveal">되찾을 자동 백업이 없습니다. 설정 → 백업·복원에 저장해 둔 백업 파일이 있으면 불러와 주세요.</div>')
+        + '<button class="btn ghost" onclick="closeSheet()">나중에(다음에 열 때 다시 물음)</button>'
+        + '<button class="btn ghost" onclick="forgetBrokenV1744()">다시 묻지 않기</button>';
+      if(mk) mk.classList.add('on');
+      var btn = document.getElementById('rescueBtnV1744');
+      if(btn) btn.onclick = function(){ btn.disabled = true; A.restore(r.id).then(function(){ forget(); setTimeout(function(){ location.reload(); }, 300); }).catch(function(e){ btn.disabled = false; try{ showAlert('되찾지 못했습니다. ' + (e && e.message || '')); }catch(_){ } }); };
+    };
+    if(A && A.list) A.list().then(go, function(){ go([]); }); else go([]);
+  }
+  /* 시작 화면(titleScreenV1032)이 덮고 있으면 넘긴 뒤에 띄운다 */
+  function wait(){
+    var ts = document.getElementById('titleScreenV1032');
+    if(ts && ts.offsetParent !== null && getComputedStyle(ts).display !== 'none'){ setTimeout(wait, 400); return; }
+    setTimeout(ask, 300);
+  }
+  if(document.readyState === 'complete') wait(); else window.addEventListener('load', wait);
+})();
+</script>
+
+<!-- v1.7.44 · 연타 막기 -->
+<script id="tap-guard-v1744">
+/* 어플점검 ★마구 누르기(2026-11-28): 같은 버튼을 0.3초 안에 다시 누르면 무시 — "▶ 한 경기"를 0.04초 간격 3번 누르면 3경기가 진행됐다.
+   버튼이 다시 그려져도 같은 버튼으로 보도록 id · 글자로 구별. 다른 버튼은 막지 않음. 입력칸 · 선택칸 · 끌기는 상관없음. ?nov1744t 로 끔 */
+(function(){
+  'use strict';
+  if(String(location.search || '').indexOf('nov1744t') >= 0) return;
+  var GAP = 300, lastKey = null, lastAt = 0;
+  window.TAP_GUARD_V1744 = {gap:GAP, blocked:0};
+  window.addEventListener('click', function(e){
+    try{
+      var el = e.target && e.target.closest ? e.target.closest('button,[role="button"],[onclick]') : null;
+      if(!el || /^(INPUT|SELECT|TEXTAREA|LABEL)$/.test(el.tagName)) return;
+      var key = (el.id || '') + '|' + (el.getAttribute('onclick') || '') + '|' + (el.textContent || '').replace(/\s+/g, '').slice(0, 40);
+      var now = Date.now();
+      if(key === lastKey && now - lastAt < GAP){ e.stopImmediatePropagation(); e.preventDefault(); window.TAP_GUARD_V1744.blocked++; return; }
+      lastKey = key; lastAt = now;
+    }catch(_){ }
+  }, true);
+})();
+</script>
 
 </body>
 </html>
