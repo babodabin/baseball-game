@@ -20958,7 +20958,8 @@ nav button.on .ic{box-shadow:0 6px 15px rgba(232,155,28,.28)}
   function syncNav(){
     try{
       document.querySelectorAll('nav button[data-nav]').forEach(b=>{
-        b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+        const v=b.classList.contains('on') ? 'true' : 'false';
+        if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed', v);   /* v1.7.44 · 같은 값이면 안 씀(가만히 있어도 1.5초마다 화면이 바뀜 — 어플점검 ②-7) */
       });
     }catch(e){console.error(V+' 탭 상태:',e);}
   }
@@ -20981,7 +20982,7 @@ nav button.on .ic{box-shadow:0 6px 15px rgba(232,155,28,.28)}
     window.show=function(){const r=oldShow.apply(this,arguments);setTimeout(syncNav,0);return r;};
   }
   syncNav();
-  setInterval(syncNav,1500);
+  setInterval(function(){ if(!document.hidden) syncNav(); },1500);   /* v1.7.44 · 숨겼을 땐 안 함 */
 })();
 </script>
 
@@ -27082,7 +27083,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
   else tick();
   /* v0.65 가 300~1500ms 짜리 setInterval 을 "경기 재생 타이머"로 보고 전부 지운다.
      (감독 지시를 적용할 때 stopReplay 가 돈다) 그 범위를 피해 250ms 로 둔다. */
-  setInterval(tick, 250);
+  setInterval(function(){ if(!document.hidden) tick(); }, 250);   /* v1.7.44 · 숨겼을 땐 안 함 */
 })();
 </script>
 <!-- v1.1.6 · 감독 지시 버튼 END -->
@@ -34052,7 +34053,7 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
     window[name] = function(){ var r = prev.apply(this, arguments); try{ paint(); }catch(_){ } return r; };
     try{ (0, eval)(name + '=window.' + name); }catch(_){ }
   });
-  setInterval(function(){ try{ paint(); }catch(_){ } }, 250);
+  setInterval(function(){ if(document.hidden) return; try{ paint(); }catch(_){ } }, 250);   /* v1.7.44 · 숨겼을 땐 안 함 */
   try{ paint(); }catch(_){ }
 })();
 </script>
@@ -38720,7 +38721,7 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
     css.textContent = 'header h1{cursor:pointer}#titleScreenV1032 .ts-veil{display:none!important}#titleScreenV1032 .ts-title,#titleScreenV1032 .ts-eyebrow,#titleScreenV1032 .ts-sub,#titleScreenV1032 .ts-ver,#titleScreenV1032 .ts-team-v1730{text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.9)}.tick-v1729 .rn{display:none!important}.tick-v1729 .rn2{position:absolute;left:0;top:0;white-space:nowrap;padding-left:100%;color:#F7F4EC;animation:tick-v1729 var(--dur,12s) linear infinite}@media (prefers-reduced-motion:reduce){.tick-v1729 .rn2{animation:none;padding-left:8px}}';
     document.head.appendChild(css);
   }catch(_){ }
-  setInterval(paintTick, 3000); paintTick();
+  setInterval(function(){ if(!document.hidden) paintTick(); }, 3000); paintTick();   /* v1.7.44 · 숨겼을 땐 안 함 */
 
   /* 맨 위 왼쪽 "우리팀을 만들자!" 제목 → 시작 화면(사용자 — 경기 탭 여러 번 누르기 대신) */
   window.addEventListener('click', function(e){
@@ -39997,7 +39998,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG"
 /* 어플점검 규칙(2026-11-28): 올릴 때마다 여기 맨 위에 한 줄 [날짜, 버전, 바뀐 것] — 버전은 APP_VERSION 과 같게.
    설정 창 맨 아래 [📜 업데이트 기록] 버튼으로 봄. v1.7.0 이전은 git 기록에만. ?nov1744u 로 끔 */
 var UPDATES = [
-  ['2026-11-25', 'v1.7.44', "구단주 신뢰도에 시즌 끝 순위 반영 · 앱 안 업데이트 기록(설정 → 📜 업데이트 기록)"],
+  ['2026-11-25', 'v1.7.44', "구단주 신뢰도에 시즌 끝 순위 반영 · 앱 안 업데이트 기록(설정 → 📜 업데이트 기록) · 맨 위에 버전 · 깨진 저장은 자동 백업으로 되찾기 · 같은 버튼 빨리 여러 번 눌러도 한 번만 · 작은 버튼 44px · 가만히 있을 때 화면 안 바뀜"],
   ['2026-11-25', 'v1.7.43', "다시 열 때 AI 선수 사라짐 · 1군/라인업 초기화 고침 · 같은 이름 · 미션 신뢰도 지원금"],
   ['2026-11-12', 'v1.7.42', "특기: 선수 자료에 저장(동명이인) · 강철 체력 선발만 · 승부처 제구 2점 차 · 맞는 특기만"],
   ['2026-10-26', 'v1.7.41', "특기(개인 훈련) · 구단주 신뢰도 → 모기업 지원금 · 전반기 중간 평가"],
@@ -40143,6 +40144,15 @@ var UPDATES = [
 })();
 </script>
 
+<!-- v1.7.44 · 누르는 칸 44px -->
+<style id="tap-size-v1744">
+/* 어플점검 ②-3 버튼크기(44×44 이상) — 440×894 · 375×667 에서 작게 잡힌 것만 높이를 키움 */
+.ops-gear-v14{min-height:44px}
+#scr-rank th[onclick]{height:44px}
+#sheet .seg > button{min-height:44px}
+#sheet .seg.list > button{min-height:44px}
+#sheet .btns > button{min-height:44px}
+</style>
 <!-- v1.7.44 · 연타 막기 -->
 <script id="tap-guard-v1744">
 /* 어플점검 ★마구 누르기(2026-11-28): 같은 버튼을 0.3초 안에 다시 누르면 무시 — "▶ 한 경기"를 0.04초 간격 3번 누르면 3경기가 진행됐다.
@@ -40152,6 +40162,22 @@ var UPDATES = [
   if(String(location.search || '').indexOf('nov1744t') >= 0) return;
   var GAP = 300, lastKey = null, lastAt = 0;
   window.TAP_GUARD_V1744 = {gap:GAP, blocked:0};
+  /* 어플점검 ②-3 이전화면겹침: 닫힌 창(#sheet) 내용이 화면 밖에 남아 있던 것 — 닫는 움직임이 끝난 뒤(0.45초) 그때도 닫혀 있으면 비움 */
+  var baseClose = window.closeSheet;
+  if(typeof baseClose === 'function'){
+    var cs = function(){
+      var r = baseClose.apply(this, arguments);
+      setTimeout(function(){
+        try{
+          var m = document.getElementById('mask'), sh = document.getElementById('sheet');
+          if(sh && m && !m.classList.contains('on') && !sh.classList.contains('on') && !sh.classList.contains('open')) sh.innerHTML = '';
+        }catch(_){ }
+      }, 450);
+      return r;
+    };
+    for(var k in baseClose) if(Object.prototype.hasOwnProperty.call(baseClose, k)) cs[k] = baseClose[k];
+    window.closeSheet = cs; try{ closeSheet = cs; }catch(_){ }
+  }
   window.addEventListener('click', function(e){
     try{
       var el = e.target && e.target.closest ? e.target.closest('button,[role="button"],[onclick]') : null;
