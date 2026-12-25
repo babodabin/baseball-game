@@ -1,6 +1,6 @@
 # 뉴스 사진 묶음 만들기(형 2026-12-25) — 사진/ 폴더(공개 저장소에 안 올라감)에서 읽어 사진/뉴스사진묶음.json 으로.
 # 휴대폰에서: 설정 → 📷 뉴스 사진 넣기 → 📦 사진 묶음 → 이 파일 고르기. 사진은 그 휴대폰(브라우저)에만 저장됨.
-# 일반 뉴스(경기 · 시즌) = 여자그룹 + 뉴스앵커 + 스포츠앵커 섞어서 무작위 · 부상 속보 = 뉴스앵커 · 첫 화면 야구장 = 세로야구장
+# 일반 뉴스(경기 · 시즌) = 여자그룹 · 여자그룹2 + 뉴스앵커 + 스포츠앵커 섞어서 무작위 · 부상 속보 = 뉴스앵커 · 첫 화면 야구장 = 세로야구장
 import base64, io, json, os, sys, datetime
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(__file__), '..', '사진')
@@ -22,7 +22,7 @@ def folder(name, mx):
             except Exception as e: print('건너뜀', name, f, e)
     print(name, len(out)); return out
 # 형(2026-12-25 "파일이 커서 안 나와"): 작게 줄이고 두 파일로 — ① 앵커(뉴스 · 스포츠 · 여자그룹) ② 첫 화면 야구장. 게임은 파일에 든 칸만 바꿈
-news, sports, girls = folder('뉴스앵커', 560), folder('스포츠앵커', 560), folder('여자그룹', 560)
+news, sports, girls = folder('뉴스앵커', 560), folder('스포츠앵커', 560), folder('여자그룹', 560) + (folder('여자그룹2', 560) if os.path.isdir(os.path.join(ROOT, '여자그룹2')) else [])
 stadium = folder('세로야구장', 900)
 day = datetime.date.today().isoformat()
 def write(name, o):
