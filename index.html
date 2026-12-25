@@ -83,7 +83,7 @@
      여기를 고쳐도 반영되지 않습니다. 화살표가 가리키는 블록을 고치세요.
    ────────────────────────────────────────────────────────────── */
 /* v0.94 · 터치 영역·접근성·파일 지도 재생성 */
-window.APP_VERSION='v1.7.45';   /* ★ 게임 전체 버전 단일 기준 — 여기만 고치면 된다 */
+window.APP_VERSION='v1.7.46';   /* ★ 게임 전체 버전 단일 기준 — 여기만 고치면 된다 */
 /* v1.7.43 · 선수 고유번호(v0.46.5 와 같은 계산)를 맨 앞에서도 — 없으면 읽는 동안 옛 겹들이 생성 선수를 이름으로 찾다 못 찾아
    1군 · 라인업 · 로테이션을 다시 짰다(다시 열 때마다 바뀜). 뒤에서 v0.46.5 가 같은 값으로 다시 정의한다 */
 window.playerIdentityV463=function(p){
@@ -39314,7 +39314,7 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
    업데이트는 사용자가 말할 때마다 + 실제 시즌이 끝날 때마다: tools/kbo_collect.js → tools/live_update.js → 아래 LIVE_UPDATE_V1737 를 바꿈(ver 날짜).
    실황 저장을 열 때 state.liveUpdV1737 !== ver 이면 한 번 반영: 빠짐 → 이적 → 새 선수(2군으로, 외국인은 떠난 외국인 자리만큼만 · flag).
    기록: state.liveUpdLogV1737[ver] = {mine:[...], all:[...]}. ?nov1737 으로 끔 */
-window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG","pit","장시환","장시환"],["DS","KIA","pit","홍건희","홍건희"],["KT","LT","pit","박시영","박시영"],["SSG","KT","pit","오원석","오원석"]],"gone":[["LG","pit","박명근","박명근"],["SSG","pit","버하건","드류 앤더슨"],["SSG","pit","고효준","고효준"],["LT","pit","쿄야먀","교야마 마사야 (아시아쿼터)"],["KW","pit","주승욱","주승우"],["KW","pit","문성현","문성현"]],"add":[["KT","bat",25,"50066",["강현우","강현우","C","우",61,52,45,72,59]],["KW","bat",25,"50167",["이주형","이주형","CF","좌",62,56,74,72,58]],["SSG","pit",25,"50650",["최용준","최용준","불펜","우",145,62,63,53]],["NC","pit",25,"50992",["김태경","김태경","불펜","우",145,62,74,53]],["KT","bat",24,"51013",["유준규","유준규","CF","좌",62,52,74,72,59]],["LG","pit",24,"51111",["송승기","송승기","선발","좌",147,72,65,69]],["SS","pit",25,"51460",["이재희","이재희","불펜","우",145,62,74,53]],["KW","pit",28,"51761",["배동현","배동현","선발","우",147,73,70,74]],["SSG","pit",24,"51867",["김건우","김건우","선발","좌",147,62,74,69]],["SSG","pit",28,"51895",["장지훈","장지훈","불펜","우",145,70,63,53]],["KIA","bat",23,"52628",["한승연","한승연","LF","우",61,54,62,66,59]],["HH","pit",23,"52731",["박준영(96)","박준영(96)","불펜","우",145,62,75,53]],["DS","pit",22,"53259",["최준호","최준호","불펜","우",145,64,74,53]],["KW","pit",21,"54362",["전준표","전준표","선발","우",147,61,71,74]],["LT","pit",21,"54503",["박준우","박준우","불펜","우",145,68,64,53]],["NC","pit",21,"54906",["원종해","원종해","불펜","우",145,65,64,53]],["NC","pit",21,"54910",["김준원","김준원","불펜","우",145,62,74,53]],["LG","pit",20,"55121",["박시원","박시원","불펜","우",145,73,75,53]],["KW","pit",20,"55313",["정현우","정현우","불펜","우",145,65,61,53]],["KW","bat",20,"55392",["어준서","어준서","2B","우",62,50,66,70,58]],["SS","pit",23,"55420",["김백산","김백산","불펜","우",145,62,68,53]],["LT","bat",22,"55502",["김동현","김동현","LF","좌",61,55,62,66,59]],["LT","pit",20,"55503",["이영재","이영재","불펜","좌",145,63,74,53]],["HH","pit",20,"55764",["권민규","권민규","불펜","우",145,65,67,53]],["NC","pit",20,"55995",["김태훈","김태훈","불펜","우",145,70,72,53]],["KW","pit",20,"56345",["정다훈","정다훈","불펜","우",145,61,61,53]],["LT","pit",28,"56503",["이이무라","이이무라","불펜","우",145,74,72,53,"asia"]],["HH","pit",24,"56709",["박준영(68)","박준영(68)","선발","우",147,64,68,70]],["HH","pit",19,"56769",["강건우","강건우","불펜","좌",145,62,65,53]],["SSG","pit",29,"56801",["아빌라","아빌라","선발","우",147,74,76,76,"foreign"]],["SSG","pit",20,"56840",["김민준(40)","김민준(40)","선발","우",147,69,74,72]],["SS","pit",35,"60146",["이승현(26)","이승현(26)","불펜","우",145,62,74,53]],["NC","pit",36,"60263",["이재학","이재학","선발","우",147,64,65,70]],["KIA","bat",37,"61353",["고종욱","고종욱","LF","좌",61,52,62,66,59]],["HH","pit",32,"62951",["이형범","이형범","불펜","우",145,65,63,53]],["KW","bat",31,"64340",["임지열","임지열","2B","우",61,54,66,70,60]],["LG","pit",28,"67119",["고우석","고우석","불펜","우",145,70,74,53]],["LT","pit",27,"68036",["최이준","최이준","불펜","우",145,62,66,53]],["SSG","bat",27,"68868",["최준우","최준우","2B","우",62,54,66,70,60]],["LG","pit",26,"69168",["이상영","이상영","불펜","우",145,62,64,53]],["HH","pit",27,"69213",["윤산흠","윤산흠","불펜","우",145,62,70,53]],["SSG","pit",26,"69839",["백승건","백승건","불펜","우",145,62,65,53]]]};
+window.LIVE_UPDATE_V1737 = {"ver":"2026-12-25","season":2026,"moves":[["HH","LG","pit","장시환","장시환"],["DS","KIA","pit","홍건희","홍건희"],["KT","LT","pit","박시영","박시영"],["SSG","KT","pit","오원석","오원석"],["SS","SSG","bat","구자옥","구자욱"],["SSG","SS","pit","박시후","박시후"],["LG","KIA","bat","홍창규","홍창기"],["KIA","LG","bat","박민","박민"],["KIA","KW","bat","김호련","김호령"],["LG","DS","bat","박동언","박동원"]],"gone":[["LG","pit","박명근","박명근"],["SSG","pit","버하건","드류 앤더슨"],["SSG","pit","고효준","고효준"],["LT","pit","쿄야먀","교야마 마사야 (아시아쿼터)"],["KW","pit","주승욱","주승우"],["KW","pit","문성현","문성현"]],"add":[["KT","bat",25,"50066",["강현우","강현우","C","우",61,52,45,72,59]],["KW","bat",25,"50167",["이주형","이주형","CF","좌",62,56,74,72,58]],["SSG","pit",25,"50650",["최용준","최용준","불펜","우",145,62,63,53]],["NC","pit",25,"50992",["김태경","김태경","불펜","우",145,62,74,53]],["KT","bat",24,"51013",["유준규","유준규","CF","좌",62,52,74,72,59]],["LG","pit",24,"51111",["송승기","송승기","선발","좌",147,72,65,69]],["SS","pit",25,"51460",["이재희","이재희","불펜","우",145,62,74,53]],["KW","pit",28,"51761",["배동현","배동현","선발","우",147,73,70,74]],["SSG","pit",24,"51867",["김건우","김건우","선발","좌",147,62,74,69]],["SSG","pit",28,"51895",["장지훈","장지훈","불펜","우",145,70,63,53]],["KIA","bat",23,"52628",["한승연","한승연","LF","우",61,54,62,66,59]],["HH","pit",23,"52731",["박준영(96)","박준영(96)","불펜","우",145,62,75,53]],["DS","pit",22,"53259",["최준호","최준호","불펜","우",145,64,74,53]],["KW","pit",21,"54362",["전준표","전준표","선발","우",147,61,71,74]],["LT","pit",21,"54503",["박준우","박준우","불펜","우",145,68,64,53]],["NC","pit",21,"54906",["원종해","원종해","불펜","우",145,65,64,53]],["NC","pit",21,"54910",["김준원","김준원","불펜","우",145,62,74,53]],["LG","pit",20,"55121",["박시원","박시원","불펜","우",145,73,75,53]],["KW","pit",20,"55313",["정현우","정현우","불펜","우",145,65,61,53]],["KW","bat",20,"55392",["어준서","어준서","2B","우",62,50,66,70,58]],["SS","pit",23,"55420",["김백산","김백산","불펜","우",145,62,68,53]],["LT","bat",22,"55502",["김동현","김동현","LF","좌",61,55,62,66,59]],["LT","pit",20,"55503",["이영재","이영재","불펜","좌",145,63,74,53]],["HH","pit",20,"55764",["권민규","권민규","불펜","우",145,65,67,53]],["NC","pit",20,"55995",["김태훈","김태훈","불펜","우",145,70,72,53]],["KW","pit",20,"56345",["정다훈","정다훈","불펜","우",145,61,61,53]],["LT","pit",28,"56503",["이이무라","이이무라","불펜","우",145,74,72,53,"asia"]],["HH","pit",24,"56709",["박준영(68)","박준영(68)","선발","우",147,64,68,70]],["HH","pit",19,"56769",["강건우","강건우","불펜","좌",145,62,65,53]],["SSG","pit",29,"56801",["아빌라","아빌라","선발","우",147,74,76,76,"foreign"]],["NC","pit",36,"60263",["이재학","이재학","선발","우",147,64,65,70]],["KIA","bat",37,"61353",["고종욱","고종욱","LF","좌",61,52,62,66,59]],["HH","pit",32,"62951",["이형범","이형범","불펜","우",145,65,63,53]],["KW","bat",31,"64340",["임지열","임지열","2B","우",61,54,66,70,60]],["LG","pit",28,"67119",["고우석","고우석","불펜","우",145,70,74,53]],["LT","pit",27,"68036",["최이준","최이준","불펜","우",145,62,66,53]],["SSG","bat",27,"68868",["최준우","최준우","2B","우",62,54,66,70,60]],["LG","pit",26,"69168",["이상영","이상영","불펜","우",145,62,64,53]],["HH","pit",27,"69213",["윤산흠","윤산흠","불펜","우",145,62,70,53]],["SSG","pit",26,"69839",["백승건","백승건","불펜","우",145,62,65,53]],["SSG","bat",23,"56811",["안재연","안재연","SS","좌",61,52,66,72,58]],["SS","bat",33,"66409",["이성규","이성규","LF","우",61,52,62,66,59]]]};
 (function(){
   'use strict';
   if(String(location.search || '').indexOf('nov1737') >= 0) return;
@@ -39347,7 +39347,8 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG"
       });
       (U.add || []).forEach(function(x){
         var t = state.players[x[0]]; if(!t) return; var p = x[4].slice();
-        if(find(t, x[1], p[0], p[1]) >= 0) return;
+        /* v1.7.46: 동명이인(박준영(68) · 김민준(40) · 이승현(26))이 이미 있는 같은 이름 선수로 잘못 걸리던 것 — 등번호 붙은 이름은 그대로 비교 */
+        if(/\(\d+\)$/.test(String(p[1])) ? (t[x[1]] || []).some(function(q){ return q && (q[0] === p[0] || q[1] === p[1]); }) : find(t, x[1], p[0], p[1]) >= 0) return;
         t[x[1]].push(p); if(!t.age) t.age = {bat:[], pit:[]}; (t.age[x[1]] = t.age[x[1]] || []).push(+x[2] || 25);
         level(x[0], x[1], p, 'second'); reset(x[0]);
         log(x[0], '🆕 ' + p[0] + ' (' + p[2] + (p[8] === 'asia' || p[9] === 'asia' ? ' · 아시아쿼터' : p[8] === 'foreign' || p[9] === 'foreign' ? ' · 외국인' : '') + ') — 실제 등록 · 2군으로');
@@ -39999,6 +40000,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-10-07","season":2026,"moves":[["HH","LG"
 /* 어플점검 규칙(2026-11-28): 올릴 때마다 여기 맨 위에 한 줄 [날짜, 버전, 바뀐 것] — 버전은 APP_VERSION 과 같게.
    설정 창 맨 아래 [📜 업데이트 기록] 버튼으로 봄. v1.7.0 이전은 git 기록에만. ?nov1744u 로 끔 */
 var UPDATES = [
+  ['2026-12-25', 'v1.7.46', "🃏 카드 2단계: 1982~2026 옛 선수 카드(구단마다 300~850장 · 시대별로 시즌마다 열림 · 레전드 스페셜판) · 📡 실황 선수단 업데이트(2026-12-25): 겨울 이적 6건(구자욱 삼성→SSG · 박시후 SSG→삼성 · 홍창기 LG→KIA · 박민 KIA→LG · 김호령 KIA→키움 · 박동원 LG→두산) · 시즌 막판 1군 선수 3명 추가(박준영 · 안재연 · 이성규)"],
   ['2026-12-25', 'v1.7.45', "🃏 카드 모으기 1단계: 아래 메뉴 맨 앞 카드 · 우리 구단 선수 카드 · 팩 열기(6경기마다 · 10승마다 · 시즌 끝 순위) · 도감 · 별 ★1~5 · 좋은 시즌 카드 · 세트 보상"],
   ['2026-11-25', 'v1.7.44', "구단주 신뢰도에 시즌 끝 순위 반영 · 앱 안 업데이트 기록(설정 → 📜 업데이트 기록) · 맨 위에 버전 · 깨진 저장은 자동 백업으로 되찾기 · 같은 버튼 빨리 여러 번 눌러도 한 번만 · 작은 버튼 44px · 가만히 있을 때 화면 안 바뀜"],
   ['2026-11-25', 'v1.7.43', "다시 열 때 AI 선수 사라짐 · 1군/라인업 초기화 고침 · 같은 이름 · 미션 신뢰도 지원금"],
@@ -40248,7 +40250,71 @@ var UPDATES = [
   function ovrOf(p, k){ try{ return Math.round(k === 'bat' ? batOvr(p, state.myTeam) : pitOvr(p, state.myTeam)); }catch(_){ return 60; } }
   function starOvr(o){ return o >= 85 ? 5 : o >= 80 ? 4 : o >= 74 ? 3 : o >= 66 ? 2 : 1; }
   function isLegend(p){ return !!p && (p[9] === 'legend' || p[8] === 'legend'); }
-  function addCard(id, o){ var c = C(); if(!c.pool[id]){ c.pool[id] = o; return true; } return false; }
+  function addCard(id, o){ var c = C(); if(!c.pool[id]){ c.pool[id] = o; PC = null; return true; } return false; }
+  /* v1.7.46 카드 2단계(형 2026-12-25 "과거 선수 모으는 게 중요"): data/cards/<구단>.json(tools/make_cards.py — KBO 기록실 1982~2026)
+     = 그 구단(전신 포함) 1군 선수 기본판 + 잘한 시즌판 + 레전드 스페셜판. 시대 2020 → 2010 → 2000 → 1990 → 1980 이 시즌(연차)마다 하나씩 열림.
+     자료 카드는 저장에 안 넣음(모은 수 own 만) · 지금 선수 게임 카드와 같은 사람이면 자료 카드로 합침(이미 모은 것도 옮김) */
+  var DATA = {}, ERAS = [2020, 2010, 2000, 1990, 1980], PC = null, PCkey = '';
+  function loadData(){
+    try{
+      var t = state && state.myTeam; if(!t || DATA.hasOwnProperty(t)) return;
+      DATA[t] = null;
+      fetch('data/cards/' + t + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ DATA[t] = j && Array.isArray(j.cards) ? j.cards : []; PC = null; migrate(); paintNav(); try{ var sh = document.getElementById('sheet'); if(sh && sh.querySelector('.cv5-tab') && document.getElementById('mask').classList.contains('on')) window.openCardsV1745(sh.querySelector('.cv5-tab.on') && /도감/.test(sh.querySelector('.cv5-tab.on').textContent) ? 'dex' : 'pack'); }catch(_){ } })
+        .catch(function(){ DATA[t] = []; });
+    }catch(_){ }
+  }
+  function dataCards(){ var d = on() ? DATA[state.myTeam] : null; return Array.isArray(d) ? d : []; }
+  function endYear(note){ var m = /^(\d{4})(?:~(\d{4}))?/.exec(String(note || '')); return m ? +(m[2] || m[1]) : 0; }
+  function nameMap(){
+    var m = {};
+    var sp = {}; dataCards().forEach(function(r){ if(r[5] === 'sp') sp[r[0].slice(0, -1)] = 1; });
+    /* 같은 구단에 같은 이름 선수가 여럿(예: LG 이병규 둘) — 레전드 짝은 스페셜판 있는 쪽, 아니면 가장 최근에 뛴 쪽 */
+    dataCards().forEach(function(r){ if(r[5] !== 'base') return; var k = r[1] + '|' + (r[2] === 'b' ? 'bat' : 'pit'), e = endYear(r[6]), x = m[k];
+      if(!x) m[k] = {id:r[0], end:e, sp:sp[r[0]] ? r[0] : null};
+      else { if(sp[r[0]]) x.sp = r[0]; if(e > x.end){ x.id = r[0]; x.end = e; } } });
+    return m;
+  }
+  /* 게임 카드(지금 선수 · 게임 레전드)가 자료의 같은 사람이면 숨김: 레전드는 이름만, 지금 선수는 2023년 이후 뛴 같은 이름 */
+  function twin(o, M){
+    if(!(o.kind === 'base' || o.kind === 'special')) return null;
+    /* 이름 표기 차이: "LG 김민수"(같은 이름 구분 앞말) · "오스틴 딘" ↔ KBO "오스틴" · "라클란 웰스" ↔ "웰스" */
+    var n = String(o.n || ''), toks = n.split(' '), V = [n, toks.slice(1).join(' '), toks[0], toks[toks.length - 1], n.replace(/\s/g, '')];
+    /* 일본 · 영어 이름 첫소리 · 끝소리(다무라 ↔ 타무라 · 도다 ↔ 토다 · 테임스 ↔ 테임즈) */
+    V.slice().forEach(function(v){ if(!v) return; var w = v.replace(/^다/, '타').replace(/^도/, '토').replace(/^데/, '테').replace(/^디/, '티'); V.push(w, w.replace(/스$/, '즈')); });
+    for(var i = 0; i < V.length; i++){ var x = V[i] && M[V[i] + '|' + o.k]; if(!x) continue;
+      if(o.legend) return {id:x.sp || x.id, end:x.end};
+      if(x.end >= 2023) return x; }
+    return null;
+  }
+  function POOL(){
+    var c = C(), d = dataCards(), key = c.team + '|' + d.length + '|' + Object.keys(c.pool).length;
+    if(PC && PCkey === key) return PC;
+    var out = {}, M = nameMap();
+    d.forEach(function(r){ out[r[0]] = {n:r[1], k:r[2] === 'b' ? 'bat' : 'pit', s:r[3], era:r[4], kind:r[5] === 'sp' ? 'special' : r[5], note:r[6], p:[r[1], r[1], '', ''], data:1}; });
+    Object.keys(c.pool).forEach(function(id){ var o = c.pool[id]; if(d.length && twin(o, M)) return; if(o.era == null) o.era = 2020; out[id] = o; });
+    PC = out; PCkey = key; return out;
+  }
+  function migrate(){
+    try{
+      var c = C(), d = dataCards(); if(!d.length) return;
+      var M = nameMap(), ids = {}; d.forEach(function(r){ ids[r[0]] = 1; }); var moved = 0;
+      c.migV1746 = c.migV1746 || {};
+      Object.keys(c.pool).forEach(function(id){
+        var o = c.pool[id], x = twin(o, M); if(!x || c.migV1746[id]) return;
+        c.migV1746[id] = 1;
+        var n = c.own[id] || 0; if(!n) return;
+        var to = o.kind === 'special' && ids[x.id + 's'] ? x.id + 's' : x.id;
+        c.own[to] = (c.own[to] || 0) + n; delete c.own[id]; moved++;
+      });
+      if(moved){ try{ save(); }catch(_){ } }
+    }catch(e){ console.error(VER, e); }
+  }
+  function erasHere(){ var d = dataCards(), has = {2020:1}; d.forEach(function(r){ has[r[4]] = 1; }); return ERAS.filter(function(e){ return has[e]; }); }
+  function openEras(){ var L = erasHere(); return L.slice(0, Math.max(1, Math.min(L.length, +state.year || 1))); }
+  function isOpen(o){ return openEras().indexOf(o.era == null ? 2020 : o.era) >= 0; }
+  var OI = null, OIkey = '';
+  function openIds(){ var P = POOL(), key = PCkey + '|' + (+state.year || 1); if(OI && OIkey === key) return OI; var O = openEras(); OI = Object.keys(P).filter(function(id){ var e = P[id].era == null ? 2020 : P[id].era; return O.indexOf(e) >= 0; }); OIkey = key; return OI; }
+  function eraName(e){ return e + '년대'; }
   /* 지금 우리 선수 + 우리 구단 레전드를 도감에 넣음(빠진 선수는 남김 — 한 번 우리 선수면 계속 카드) */
   function collect(){
     if(!on()) return 0;
@@ -40307,6 +40373,7 @@ var UPDATES = [
   /* 경기 뒤: 팩 쌓기 · 시즌 끝 */
   function tick(){
     if(!on() || !state.season) return;
+    loadData();
     var c = C(), r = state.season.rec && state.season.rec[state.myTeam]; if(!r) return;
     var g = (+r.w || 0) + (+r.l || 0) + (+r.t || 0), w = +r.w || 0, add = 0;
     if(g < c.g){ c.g = 0; c.w = 0; }
@@ -40331,39 +40398,35 @@ var UPDATES = [
     return 1;
   }
   function draw(rate){
-    var c = C(), ids = Object.keys(c.pool); if(!ids.length) return null;
+    var P = POOL(), ids = openIds(); if(!ids.length) return null;
     var want = pickStar(rate), by = {};
-    ids.forEach(function(id){ var s = c.pool[id].s; (by[s] = by[s] || []).push(id); });
+    ids.forEach(function(id){ var s = P[id].s; (by[s] = by[s] || []).push(id); });
     var order = [want]; for(var d = 1; d < 5; d++){ order.push(want - d); order.push(want + d); }
     for(var j = 0; j < order.length; j++){ var L = by[order[j]]; if(L && L.length) return L[Math.floor(Math.random() * L.length)]; }
     return ids[0];
   }
-  function openPack(){
+  function openPack(noSave){
     var c = C(); if(c.packs <= 0) return null;
-    collect();
     c.packs--; c.opened++;
     var got = [], rare = Math.random() * 100 < RARE;
     for(var i = 0; i < 5; i++){
       var id = draw(rare ? RARE_SLOT : SLOT[i]); if(!id) break;
-      var dup = (c.own[id] || 0) > 0, pc = dup ? PIECE_GET[c.pool[id].s] || 1 : 0; c.own[id] = (c.own[id] || 0) + 1;
+      var dup = (c.own[id] || 0) > 0, pc = dup ? PIECE_GET[POOL()[id].s] || 1 : 0; c.own[id] = (c.own[id] || 0) + 1;
       if(dup) c.pieces += pc;
       got.push({id:id, dup:dup, pc:pc});
     }
     got.rare = rare;
     c.last = got;
-    try{ save(); }catch(_){ }
+    if(!noSave){ try{ save(); }catch(_){ } }
     return got;
   }
-  /* 세트 보상(1단계) — 2단계에 시대 세트로 바뀜 */
+  /* 세트 보상(v1.7.46): 열린 시대마다 · ★5 · 전체 */
   function sets(){
-    var c = C(), ids = Object.keys(c.pool), has = function(id){ return (c.own[id] || 0) > 0; };
-    var now = ids.filter(function(id){ return c.pool[id].kind === 'base' && !c.pool[id].legend; });
-    var s5 = ids.filter(function(id){ return c.pool[id].s === 5; });
-    return [
-      {key:'now', name:'지금 선수 세트', ids:now, prize:5, fan:3, txt:'5억 + 팬'},
-      {key:'s5', name:'★5 세트', ids:s5, prize:10, fan:0, txt:'10억'},
-      {key:'all', name:'도감 전체', ids:ids, prize:20, fan:5, txt:'20억 + 팬 + 기록실'}
-    ].map(function(S){ S.got = S.ids.filter(has).length; S.done = S.ids.length > 0 && S.got === S.ids.length; S.claimed = !!c.claimed[S.key]; return S; });
+    var c = C(), P = POOL(), all = Object.keys(P), has = function(id){ return (c.own[id] || 0) > 0; }, out = [];
+    openEras().forEach(function(e){ out.push({key:'e' + e, name:eraName(e) + ' 세트', ids:all.filter(function(id){ return P[id].era === e; }), prize:5, fan:3, txt:'5억 + 팬'}); });
+    out.push({key:'s5', name:'★5 세트(모든 시대)', ids:all.filter(function(id){ return P[id].s === 5; }), prize:10, fan:0, txt:'10억'});
+    out.push({key:'all', name:'도감 전체(모든 시대)', ids:all, prize:20, fan:5, txt:'20억 + 팬 + 기록실'});
+    return out.map(function(S){ S.got = S.ids.filter(has).length; S.done = S.ids.length > 0 && S.got === S.ids.length; S.claimed = !!c.claimed[S.key]; return S; });
   }
   window.claimCardSetV1745 = function(key){
     try{
@@ -40388,21 +40451,21 @@ var UPDATES = [
   }
   function stars(s){ return '★★★★★'.slice(0, s); }
   function cardHtml(id, extra){
-    var o = C().pool[id] || {n:'?', s:1};
-    var sub = o.kind === 'base' ? (o.legend ? '레전드 · 기본' : (o.pos || '') + ' · 기본') : o.note;
+    var o = POOL()[id] || {n:'?', s:1};
+    var sub = o.kind === 'base' && !o.data ? (o.legend ? '레전드 · 기본' : (o.pos || '') + ' · 기본') : o.note;
     return '<div class="cv5-c cv5-s' + o.s + '"><img src="' + esc(img(o)) + '" alt=""><b>' + esc(o.n) + '</b><small>' + esc(sub) + '</small><span class="st">' + stars(o.s) + '</span>' + (extra || '') + '</div>';
   }
   function head(tab){
-    var c = C(), ids = Object.keys(c.pool), have = ids.filter(function(id){ return (c.own[id] || 0) > 0; }).length;
+    var c = C(), ids = openIds(), have = ids.filter(function(id){ return (c.own[id] || 0) > 0; }).length, E = erasHere(), O = openEras(), nx = E[O.length];
     var tb = function(k, t){ return '<button class="cv5-tab' + (tab === k ? ' on' : '') + '" onclick="openCardsV1745(\'' + k + '\')">' + t + '</button>'; };
     return '<div class="top"><div class="pname">🃏 ' + esc((getTeam(state.myTeam) || {}).name || '') + ' 카드</div><button class="close" onclick="closeSheet()">✕</button></div>'
-      + '<div class="hint" style="margin:4px 0 10px">도감 <b>' + have + ' / ' + ids.length + '</b>장 · 남은 팩 <b>' + c.packs + '</b>개 · 조각 <b>' + c.pieces + '</b>개<br>경기한 날 팩 2개 · 이긴 날 3개 · 시즌 끝 순위에 따라 4~10개. 옛 선수는 다음 업데이트에서 시대별로 열려요</div>'
+      + '<div class="hint" style="margin:4px 0 10px">도감 <b>' + have + ' / ' + ids.length + '</b>장 · 남은 팩 <b>' + c.packs + '</b>개 · 조각 <b>' + c.pieces + '</b>개<br>열린 시대: ' + O.map(eraName).join(' · ') + (nx ? ' · 다음 시즌에 <b>' + eraName(nx) + '</b> 열림' : ' · 모든 시대 열림') + (dataCards().length ? '' : (DATA[state.myTeam] === null ? ' · 옛 선수 불러오는 중…' : '')) + '<br>경기한 날 팩 2개 · 이긴 날 3개 · 시즌 끝 순위에 따라 4~10개</div>'
       + '<div style="display:flex;gap:6px;margin-bottom:10px">' + tb('pack', '팩 열기') + tb('dex', '도감') + tb('rate', 'ⓘ 확률') + '</div>';
   }
   function packHtml(got){
     var c = C(), h = '';
     if(got && got.multi){
-      var news = got.filter(function(x){ return !x.dup; }), hi = got.filter(function(x){ return c.pool[x.id].s >= 3; }), pc = got.reduce(function(a, x){ return a + (x.pc || 0); }, 0);
+      var news = got.filter(function(x){ return !x.dup; }), hi = got.filter(function(x){ return (POOL()[x.id] || {}).s >= 3; }), pc = got.reduce(function(a, x){ return a + (x.pc || 0); }, 0);
       h += '<div class="reveal" style="margin-bottom:8px">🎁 팩 ' + got.multi + '개 · 카드 ' + got.length + '장 · NEW ' + news.length + '장 · 조각 +' + pc + (got.rares ? ' · ✨ 레어팩 ' + got.rares + '번' : '') + '</div>';
       var show = news.concat(hi.filter(function(x){ return news.indexOf(x) < 0; })).slice(0, 15);
       if(show.length) h += '<div class="cv5-g">' + show.map(function(x){ return cardHtml(x.id, x.dup ? '<span class="cv5-dup">조각 +' + x.pc + '</span>' : '<span class="cv5-new">NEW</span>'); }).join('') + '</div>';
@@ -40425,8 +40488,8 @@ var UPDATES = [
     return h;
   }
   function rateHtml(){
-    var c = C(), ids = Object.keys(c.pool), cnt = [0, 0, 0, 0, 0, 0];
-    ids.forEach(function(id){ cnt[c.pool[id].s]++; });
+    var P = POOL(), ids = openIds(), cnt = [0, 0, 0, 0, 0, 0];
+    ids.forEach(function(id){ cnt[P[id].s]++; });
     var f = function(v){ return v ? (Math.round(v * 1000) / 1000) + '%' : '—'; };
     var row = function(lab, r){ return '<tr><td>' + lab + '</td>' + r.map(function(v){ return '<td style="text-align:right">' + f(v) + '</td>'; }).join('') + '</tr>'; };
     var h = '<div class="hint" style="margin-bottom:6px">자리마다 나오는 별 확률 · 같은 별 안에서는 카드마다 같은 확률이에요</div>'
@@ -40442,7 +40505,7 @@ var UPDATES = [
   }
   window.buyCardV1745 = function(id){
     try{
-      var c = C(), o = c.pool[id]; if(!o || (c.own[id] || 0) > 0) return;
+      var c = C(), o = POOL()[id]; if(!o || !isOpen(o) || (c.own[id] || 0) > 0) return;
       var cost = PIECE_COST[o.s];
       if(c.pieces < cost){ (window.showAlert || alert)('조각이 모자라요 · ' + stars(o.s) + ' 카드는 조각 ' + cost + '개 (지금 ' + c.pieces + '개)'); return; }
       var go = function(){ c.pieces -= cost; c.own[id] = 1; try{ save(); }catch(_){ } window.openCardsV1745('dex'); };
@@ -40450,22 +40513,28 @@ var UPDATES = [
     }catch(e){ console.error(VER, e); }
   };
   function dexHtml(){
-    var c = C(), ids = Object.keys(c.pool);
-    ids.sort(function(a, b){ var x = c.pool[a], y = c.pool[b]; return String(x.n).localeCompare(String(y.n)) || (x.s - y.s); });
+    var c = C(), P = POOL(), O = openEras(), E = erasHere();
     var h = sets().map(function(S){
       var btn = S.claimed ? '<span class="dim">받음 ✓</span>' : S.done ? '<button class="btn" style="width:auto;padding:0 14px" onclick="claimCardSetV1745(\'' + S.key + '\')">받기</button>' : '<span class="dim">' + S.got + ' / ' + S.ids.length + '</span>';
       return '<div class="cv5-set"><span>' + esc(S.name) + ' <span class="dim">· ' + esc(S.txt) + '</span></span>' + btn + '</div>';
     }).join('');
-    h += '<div class="cv5-g" style="margin-top:12px">' + ids.map(function(id, i){
-      var n = c.own[id] || 0, o = c.pool[id];
-      return n > 0 ? cardHtml(id, n > 1 ? '<small>×' + n + '</small>' : '') : '<button type="button" id="cv5n' + i + '" class="cv5-no" data-id="' + esc(id) + '" onclick="buyCardV1745(this.dataset.id)"><span class="q">?</span><span class="st" style="color:#c9a14a">' + stars(o.s) + '</span><small style="color:#9fbfaa">조각 ' + PIECE_COST[o.s] + '</small></button>';
-    }).join('') + '</div>';
+    var k = 0;
+    E.forEach(function(e, ei){
+      var ids = Object.keys(P).filter(function(id){ return P[id].era === e; });
+      ids.sort(function(a, b){ var x = P[a], y = P[b]; return String(x.n).localeCompare(String(y.n)) || (x.s - y.s) || String(x.note).localeCompare(String(y.note)); });
+      var have = ids.filter(function(id){ return (c.own[id] || 0) > 0; }).length;
+      if(O.indexOf(e) < 0){ h += '<div class="cv5-set" style="margin-top:10px"><span>🔒 ' + eraName(e) + ' · ' + ids.length + '장</span><span class="dim">' + (ei + 1) + '년차에 열려요</span></div>'; return; }
+      h += '<div class="sh" style="margin:14px 0 6px">' + eraName(e) + ' <span class="dim">' + have + ' / ' + ids.length + '</span></div><div class="cv5-g">' + ids.map(function(id){
+        var n = c.own[id] || 0, o = P[id]; k++;
+        return n > 0 ? cardHtml(id, n > 1 ? '<small>×' + n + '</small>' : '') : '<button type="button" id="cv5n' + k + '" class="cv5-no" data-id="' + esc(id) + '" onclick="buyCardV1745(this.dataset.id)"><span class="q">?</span><span class="st" style="color:#c9a14a">' + stars(o.s) + '</span><small style="color:#9fbfaa">조각 ' + PIECE_COST[o.s] + '</small></button>';
+      }).join('') + '</div>';
+    });
     return h;
   }
   window.openCardsV1745 = function(tab){
     try{
       if(!on()) return;
-      collect();
+      loadData(); collect();
       var sh = document.getElementById('sheet'), mk = document.getElementById('mask'); if(!sh) return;
       var got = null;
       /* 어플점검 ②-4: 팩 열기 버튼 글자가 열 때마다 바뀌어 연타 막기(같은 버튼 0.3초)에 안 걸림 → 0.6초 안 두 번째는 무시 */
@@ -40474,7 +40543,8 @@ var UPDATES = [
       if(tab === 'open'){ got = openPack(); tab = 'pack'; }
       else if(tab === 'open10'){
         var all = [], n = Math.min(10, C().packs), rares = 0;
-        for(var i = 0; i < n; i++){ var g = openPack(); if(!g) break; if(g.rare) rares++; all = all.concat(g); }
+        for(var i = 0; i < n; i++){ var g = openPack(true); if(!g) break; if(g.rare) rares++; all = all.concat(g); }
+        try{ save(); }catch(_){ }
         all.multi = n; all.rares = rares; got = all; tab = 'pack';
       }
       tab = tab || (C().packs > 0 ? 'pack' : 'dex');
@@ -40484,7 +40554,7 @@ var UPDATES = [
       paintNav();
     }catch(e){ console.error(VER, e); }
   };
-  window.cardsV1745 = {collect:collect, tick:tick, openPack:openPack, sets:sets, seasonCards:seasonCards, C:function(){ return C(); }};
+  window.cardsV1745 = {collect:collect, tick:tick, openPack:openPack, sets:sets, seasonCards:seasonCards, C:function(){ return C(); }, POOL:function(){ return POOL(); }, openEras:function(){ return openEras(); }, erasHere:function(){ return erasHere(); }, DATA:DATA, loadData:loadData};
   /* 아래 메뉴 맨 앞 🃏 카드 */
   function paintNav(){
     try{
@@ -40505,7 +40575,7 @@ var UPDATES = [
     var fd = function(){ var r = baseFin.apply(this, arguments); try{ tick(); }catch(e){ console.error(VER, e); } return r; };
     window.finishDay = fd; try{ finishDay = fd; }catch(_){ }
   }
-  function boot(){ paintNav(); try{ if(on()){ collect(); paintNav(); } }catch(_){ } }
+  function boot(){ paintNav(); try{ if(on()){ loadData(); collect(); paintNav(); } }catch(_){ } }
   if(document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
   try{ var nav = document.querySelector('nav'); if(nav) new MutationObserver(function(){ if(!nav.querySelector('.cardnav-v1745')) paintNav(); }).observe(nav, {childList:true}); }catch(_){ }
 })();
