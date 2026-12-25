@@ -29394,7 +29394,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
       main.appendChild(tile('🏏', '타격 코치', '타격 · 장타 · 선구안', "openCoachV1749('batCoach')"));
       main.appendChild(tile('⚾', '투수 코치', '제구 · 변화구 · 체력', "openCoachV1749('pitCoach')"));
       if(typeof window.openSeasonSelectV1748 === 'function') main.appendChild(tile('📅', '시즌 고르기', '2015~2026 · 그 해 실제 선수', "openSeasonSelectV1748()"));
-      if(typeof window.openNewsPhotosV1729 === 'function') main.appendChild(tile('📷', '사진 넣기', '선수 · 앵커 · 첫 화면', "openNewsPhotosV1729()"));
+      if(typeof window.openNewsPhotosV1729 === 'function') main.appendChild(tile('📷', '선수 사진', '사진첩에서 선수마다', "openNewsPhotosV1729('players')"));
       if(typeof window.openKeepV1748 === 'function' && typeof window.seasonPickYearV1748 === 'function' && window.seasonPickYearV1748()) main.appendChild(tile('⭐', '특별 선수', '모은 카드에서 2명', "openKeepV1748()"));
       var ai0 = body.querySelector('.front-pane[data-fpane="ai"]');
       if(ai0 && ai0.children.length && !ai0.querySelector('.ai-pane-empty-v3432')) main.appendChild(tile('🤖', 'AI 구단', '상대 구단 운영·소식', "openMarketSectionV108('ai')"));
@@ -37382,10 +37382,10 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
   /* 앵커 — 긴급뉴스(부상 속보)는 뉴스앵커 묶음, 그 밖(경기 후 · 시즌 중간 · 시즌 특집)은 스포츠앵커 묶음, 매번 무작위(사용자 2026-10-07) */
   function anchorFor(key){
     var a = key === 'anchorAlert' ? (pool('urgent') || pool('sports')) : (pool('sports') || pool('anchor') || pool('urgent'));
-    /* 형(2026-12-25): 앵커 사진은 10경기마다 바뀜(그 10경기 동안은 같은 사람) — 해 · 10경기 묶음으로 정해진 순서, 묶음마다 다른 사람 */
+    /* 형(2026-12-25): 앵커 사진은 한 주(6경기)마다 바뀜(10경기 → 일주일로 바꿈) — 해 · 10경기 묶음으로 정해진 순서, 묶음마다 다른 사람 */
     if(a){
       try{
-        var blk = Math.floor(Math.max(0, (state.season && +state.season.day || 0) - 1) / 10), yr = +state.year || 1;
+        var blk = Math.floor(Math.max(0, (state.season && +state.season.day || 0) - 1) / 6), yr = +state.year || 1;   /* 형: 일주일(한 주 6경기)마다 */
         var seed = (yr * 7919 + blk * 104729 + (key === 'anchorAlert' ? 13 : 0)) >>> 0;
         seed = (seed ^ (seed >>> 13)) * 1274126177 >>> 0;
         return a[seed % a.length];
@@ -37466,12 +37466,12 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
   window.newsPlayerPickV1751 = function(name, input){
     var f = input && input.files && input.files[0]; if(!f || !name) return;
     shrink(f, 420).then(function(url){ PH['pl:' + name] = url; return idbDo('readwrite', function(s){ return s.put(url, 'pl:' + name); }); })
-      .then(function(){ plApply(); window.openNewsPhotosV1729('pl'); try{ if(typeof renderTeamHome === 'function') renderTeamHome(); }catch(_){ } })
+      .then(function(){ plApply(); window.__plKeepY = 1; window.openNewsPhotosV1729('players'); try{ if(typeof renderTeamHome === 'function') renderTeamHome(); }catch(_){ } })
       .catch(function(e){ console.error(V + ' 선수 사진:', e); try{ showAlert('사진을 넣지 못했습니다.'); }catch(_){ } });
   };
   window.newsPlayerDelV1751 = function(name){
     delete PH['pl:' + name]; try{ var B = window.PLAYER_PORTRAITS_V101; if(B) delete B['name:' + name]; }catch(_){ }
-    idbDo('readwrite', function(s){ return s.delete('pl:' + name); }).then(function(){ window.openNewsPhotosV1729('pl'); }).catch(function(){ });
+    idbDo('readwrite', function(s){ return s.delete('pl:' + name); }).then(function(){ window.__plKeepY = 1; window.openNewsPhotosV1729('players'); }).catch(function(){ });
   };
   function playersHtml(){
     try{
@@ -37485,7 +37485,7 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
           + (mine ? '<button type="button" class="bt" onclick="newsPlayerDelV1751(\'' + esc(q) + '\')">지우기</button>' : '') + '</div>';
       };
       var mine = Object.keys(PH).filter(function(k){ return k.indexOf('pl:') === 0; }).length;
-      return '<div class="sh" id="plsec-v1751" style="margin:14px 0 6px">⚾ 선수 사진 — ' + esc(t.name || '') + ' <span class="dim">' + (mine ? '내 사진 ' + mine + '명' : '') + '</span></div>'
+      return '<div class="sh" id="plsec-v1751" style="margin:4px 0 6px">⚾ ' + esc(t.name || '') + ' <span class="dim">' + (mine ? '내 사진 ' + mine + '명' : '') + '</span></div>'
         + '<div class="hint" style="margin:0 0 6px">선수 옆 "사진"을 눌러 사진첩에서 한 장 — 카드 · 명단 · 선수 창에 나와요(이 휴대폰에만)</div>'
         + (t.bat || []).map(function(p, i){ return row('bat', p, i); }).join('') + (t.pit || []).map(function(p, i){ return row('pit', p, i); }).join('');
     }catch(e){ console.error(V + ' 선수 사진 목록:', e); return ''; }
@@ -37520,7 +37520,7 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
   }
   function albumHtml(){
     var row = function(k, ico, nm, cnt){
-      return '<div class="slot"><div class="pv" style="' + (cnt ? 'background-image:url(' + (pool(k === 'stadium' ? 'stadium' : 'sports') || [])[0] + ')' : '') + '"></div><div class="tx"><b>' + ico + ' ' + nm + '</b><br><span class="dim" style="color:#93A79B">' + (cnt ? cnt + '장 — 10경기마다 바뀜' : '없음') + '</span><br>'
+      return '<div class="slot"><div class="pv" style="' + (cnt ? 'background-image:url(' + (pool(k === 'stadium' ? 'stadium' : 'sports') || [])[0] + ')' : '') + '"></div><div class="tx"><b>' + ico + ' ' + nm + '</b><br><span class="dim" style="color:#93A79B">' + (cnt ? cnt + '장 — 한 주(6경기)마다 바뀜' : '없음') + '</span><br>'
         + '<label>사진첩에서 여러 장 고르기<input type="file" accept="image/*" multiple style="display:none" onchange="newsPoolAddV1751(\'' + k + '\', this)"></label>'
         + (cnt ? '<button type="button" onclick="newsPoolClearV1751(\'' + k + '\')">모두 지우기</button>' : '') + '</div></div>';
     };
@@ -37553,10 +37553,12 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
       h += '<div class="slot"><div class="pv" style="' + (u ? 'background-image:url(' + u + ')' : '') + '"></div><div class="tx"><b>' + s[1] + '</b><br><span class="dim" style="color:#93A79B">' + (u ? '넣음' : '없음 — 기본 그림') + '</span><br>'
         + '<label>사진 고르기<input type="file" accept="image/*" style="display:none" onchange="newsPhotoPickV1729(\'' + s[0] + '\', this)"></label>' + (u ? '<button type="button" onclick="newsPhotoDelV1729(\'' + s[0] + '\')">지우기</button>' : '') + '</div></div>';
     });
-    h += '</div>' + playersHtml() + '<button type="button" class="btn ghost" style="margin-top:12px" onclick="openNewsV1729()">📺 뉴스로 돌아가기</button>';
-    var keepY = sh.scrollTop;
+    h += '</div><button type="button" class="btn ghost" style="margin-top:12px" onclick="openNewsV1729()">📺 뉴스로 돌아가기</button>';
+    /* 형(2026-12-25): 뉴스 사진 넣기엔 선수 사진을 빼고, 선수 사진은 운영 '📷 선수 사진' 창으로 따로 */
+    var keepY = sh.scrollTop, mode = arguments[0];
+    if(mode === 'players') h = '<div class="top"><div class="pname">📷 선수 사진</div><button class="close" onclick="closeSheet()">✕</button></div>' + playersHtml() + '<button type="button" class="btn ghost" style="margin-top:12px" onclick="closeSheet()">닫기</button>';
     sh.innerHTML = h; if(mk) mk.classList.add('on');
-    if(arguments[0] === 'pl') sh.scrollTop = keepY;
+    if(mode === 'players' && window.__plKeepY) { sh.scrollTop = keepY; window.__plKeepY = 0; }
   };
 
   /* ── 맨 위 띠 + 속보 띠 ── */
@@ -40153,7 +40155,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-12-25","season":2026,"moves":[["HH","LG"
 /* 어플점검 규칙(2026-11-28): 올릴 때마다 여기 맨 위에 한 줄 [날짜, 버전, 바뀐 것] — 버전은 APP_VERSION 과 같게.
    설정 창 맨 아래 [📜 업데이트 기록] 버튼으로 봄. v1.7.0 이전은 git 기록에만. ?nov1744u 로 끔 */
 var UPDATES = [
-  ['2026-12-25', 'v1.7.48', "📅 시즌 고르기(2015~2026 · 게임 중 운영 칸에서도 · ⭐ 특별 선수 2명은 모은 카드에서 · 그 해 구단 이름) · 운영 정리(1군 선수 훈련 = 포지션 업그레이드, 스토브리그마다 4번 · 타격/투수 코치 칸 · 2군 · 계약 · 연봉 요구 없앰 · 💰 돈 없앰) · 🎯 시즌 목표(경기 화면 · 시즌 시작 전에 고름 · 딱 맞히면 보너스 팩) · 경기 뒤 뉴스는 눌러야(앵커 사진 10경기마다 바뀜 · 사진첩에서 여러 장 넣기 · ⚙️ 설정에 📷 뉴스 사진 넣기 · ⚾ 선수 사진도 사진첩에서 · 운영에 📷 사진 넣기 칸 · 선수 창에 사진 넣기 · 스포츠 뉴스 사진 크게) · 어플 이름 · 제목 야구단 키우기 · 새 아이콘 · 시즌 끝 화면에 우승팀 로고 · 골든글러브(이번 시즌 기록 + 실제) · 처음에 쉬운 버전 · 어려운 버전 · 구단주 · 분위기 · 관중 → 선수 컨디션 · 🃏 팩 = 실제 하루 1팩(일주일치) + 실제로 이긴 날 +1 + 게임 카드(경기 3/1 · 주 10/5 · 달 30/10 · 시즌 100/50장) · 👑 왕관(MVP · 영구결번 · 레전드 · 골든글러브, 4~6달에 1장 · 시작 왕관 고르기) · 별 비율 10구단 같게 · 조각 없앰 · 팩 1 · 10 · 100개 열기 · 자동 열기 · 도감에 👑 왕관 카드 누구인지 보이기"],
+  ['2026-12-25', 'v1.7.48', "📅 시즌 고르기(2015~2026 · 게임 중 운영 칸에서도 · ⭐ 특별 선수 2명은 모은 카드에서 · 그 해 구단 이름) · 운영 정리(1군 선수 훈련 = 포지션 업그레이드, 스토브리그마다 4번 · 타격/투수 코치 칸 · 2군 · 계약 · 연봉 요구 없앰 · 💰 돈 없앰) · 🎯 시즌 목표(경기 화면 · 시즌 시작 전에 고름 · 딱 맞히면 보너스 팩) · 경기 뒤 뉴스는 눌러야(앵커 사진 한 주(6경기)마다 바뀜 · 사진첩에서 여러 장 넣기 · ⚙️ 설정에 📷 뉴스 사진 넣기 · ⚾ 선수 사진도 사진첩에서 · 운영에 📷 선수 사진 칸(뉴스 사진 넣기와 따로) · 선수 창에 사진 넣기 · 스포츠 뉴스 사진 크게) · 어플 이름 · 제목 야구단 키우기 · 새 아이콘 · 시즌 끝 화면에 우승팀 로고 · 골든글러브(이번 시즌 기록 + 실제) · 처음에 쉬운 버전 · 어려운 버전 · 구단주 · 분위기 · 관중 → 선수 컨디션 · 🃏 팩 = 실제 하루 1팩(일주일치) + 실제로 이긴 날 +1 + 게임 카드(경기 3/1 · 주 10/5 · 달 30/10 · 시즌 100/50장) · 👑 왕관(MVP · 영구결번 · 레전드 · 골든글러브, 4~6달에 1장 · 시작 왕관 고르기) · 별 비율 10구단 같게 · 조각 없앰 · 팩 1 · 10 · 100개 열기 · 자동 열기 · 도감에 👑 왕관 카드 누구인지 보이기"],
   ['2026-12-25', 'v1.7.47', "실황은 선수가 안 늙어서 선수 화면의 나이 단계(성장기 · 전성기 · 유지기 · 쇠퇴기) · 성장 유형 · 성장 전망 · 육성 등급 표시를 뺌"],
   ['2026-12-25', 'v1.7.46', "🃏 카드 2단계: 1982~2026 옛 선수 카드(구단마다 300~850장 · 시대별로 시즌마다 열림 · 레전드 스페셜판) · 📡 실황 선수단 업데이트(2026-12-25): 겨울 이적 6건(구자욱 삼성→SSG · 박시후 SSG→삼성 · 홍창기 LG→KIA · 박민 KIA→LG · 김호령 KIA→키움 · 박동원 LG→두산) · 시즌 막판 1군 선수 3명 추가(박준영 · 안재연 · 이성규)"],
   ['2026-12-25', 'v1.7.45', "🃏 카드 모으기 1단계: 아래 메뉴 맨 앞 카드 · 우리 구단 선수 카드 · 팩 열기(6경기마다 · 10승마다 · 시즌 끝 순위) · 도감 · 별 ★1~5 · 좋은 시즌 카드 · 세트 보상"],
