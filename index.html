@@ -41074,6 +41074,8 @@ var UPDATES = [
   if(typeof baseStart === 'function'){
     var sw = function(tid, mode){
       var pend = window.__seasonPickV1748; window.__seasonPickPendV1751 = pend || null; window.__seasonPickV1748 = null;
+      /* 새 게임: 지난 저장의 시즌 고르기(8 · 9구단 · 시즌 길이)를 먼저 지움 — 안 지우면 1990년대 저장 다음에 같은 슬롯으로 실황을 시작할 때 KT · NC 가 빠진 채 시작됐음(봇 100판에서 찾음) */
+      try{ if(state && state.seasonPickV1748) delete state.seasonPickV1748; window.SEASON_TARGET_V16 = 144; }catch(_){ }
       var r; try{ r = baseStart.apply(this, arguments); }finally{ window.__seasonPickPendV1751 = null; }
       try{
         if(pend && mode === 'live'){
@@ -41588,9 +41590,32 @@ var UPDATES = [
     };
     window.settleGame = sg; try{ settleGame = sg; }catch(_){ }
   }
+  /* 형(2026-12-25 봇 100판에서 찾음): 실황은 방출 칸이 없는데 오프시즌 '선수단 규모 22~45명'이 막아서 새 시즌을 못 엶(1994 삼성 46명 · ⭐ 특별 선수 2명 더하면 47명)
+     → 실황은 선수단 규모 · 연봉 같은 할 수 없는 조건으로 막지 않음(시즌 고르기는 다음 해 명단으로 다시 바뀜) */
+  var baseCl = window.offseasonChecklist;
+  if(typeof baseCl === 'function'){
+    var clf = function(){
+      var cl = baseCl.apply(this, arguments);
+      try{
+        if(live() && cl && Array.isArray(cl.items)){
+          cl.items.forEach(function(it){ if(!it.ok && (it.key === 'cut' || /선수단 규모|연봉|방출|영입|계약|FA/.test(it.label || ''))){ it.ok = true; it.note = (it.note || '') + ' · 실황은 자동'; } });
+          cl.allOk = cl.items.every(function(it){ return it.ok; });
+        }
+      }catch(e){ console.error(VER, e); }
+      return cl;
+    };
+    window.offseasonChecklist = clf; try{ offseasonChecklist = clf; }catch(_){ }
+  }
   if(document.readyState === 'complete') noMoney(); else window.addEventListener('load', noMoney);
 })();
 </script>
+<style id="tidy-v1755-css">
+/* 형(2026-12-25 화면 점검 — 너무 붙거나 작은 곳) */
+.ph-v1729 .slot label,.ph-v1729 .slot button{min-height:44px!important;display:inline-flex!important;align-items:center;padding:0 12px!important;box-sizing:border-box;margin:4px 6px 0 0}
+.mz-v1752 .mode button{padding:10px 12px}
+.club-core-row-v999{padding-right:10px!important;padding-left:6px!important}
+.nw-v1729 .list button{padding:8px 6px!important}
+</style>
 <style id="game-goal-v1751-css">
 .goal-v1751{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(244,196,94,.08);border:1px solid rgba(244,196,94,.35)}
 .goal-v1751 .h{font-weight:800;color:#f6c453;font-size:14px;margin-bottom:6px}
@@ -41829,7 +41854,7 @@ var UPDATES = [
         var hot = [], cold = []; var ids = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(function(){ return Math.random() - .5; });
         ids.forEach(function(id, j){ heat[id] = j < 3 ? 'hot' : j < 6 ? '' : 'cold'; });
       }
-      G = {mode:mode, i:0, cards:0, w:w, heat:heat, busy:false, tally:{a:0, b:0, c:0, d:0}};
+      G = {mode:mode, i:0, cards:0, w:w, heat:heat, busy:false, tally:{a:0, b:0, c:0, d:0}, shown:performance.now()};   /* shown: 화면 바뀐 직후 0.4초 누름은 무시(시작 버튼 연타가 첫 칸으로 넘어감) */
       var title = mode === 'bat' ? '⚾ 타격 — 공이 올 칸을 노려요' : '🎯 투구 — 던질 칸을 골라요';
       var legend = mode === 'bat' ? '빨간 칸 = 투수가 자주 던지는 곳 · 그 칸에 오면 홈런, 바로 옆(위아래 · 양옆)이면 안타' : '빨강 = 타자가 잘 치는 곳 · 파랑 = 못 치는 곳 · 가끔 옆 칸으로 빗나가요';
       var cells = ''; for(var c2 = 0; c2 < 9; c2++) cells += '<button type="button" class="' + (heat[c2] || '') + '" data-c="' + c2 + '"></button>';
@@ -41851,7 +41876,7 @@ var UPDATES = [
     b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   }
   function pick(cell){
-    if(!G || G.busy) return; G.busy = true;
+    if(!G || G.busy || performance.now() - (G.shown || 0) < 400) return; G.busy = true;
     var z = document.getElementById('mzZone'); [].forEach.call(z.querySelectorAll('button'), function(b){ b.classList.toggle('pick', +b.getAttribute('data-c') === cell); });
     var add = 0, msg = '', col = '#fff', land = cell, outside = false;
     if(G.mode === 'bat'){
@@ -41885,7 +41910,7 @@ var UPDATES = [
       var b = document.getElementById('mzBall'); if(b) b.classList.remove('on');
       [].forEach.call(document.querySelectorAll('#mzZone button'), function(x){ x.classList.remove('pick'); });
       var nn = document.getElementById('mzN'); if(nn) nn.textContent = G.i + 1;
-      say('칸을 누르세요', '#cfe0d5'); G.busy = false;
+      say('칸을 누르세요', '#cfe0d5'); G.busy = false; G.shown = performance.now() - 300;
     }, 1300);
   }
   function end(){
@@ -41951,7 +41976,7 @@ var UPDATES = [
     if(!G || G.mode !== 'quiz') return;
     if(G.i >= 10) return endQ(true);
     var q = makeQ(G.streak); if(!q) return endQ(true);
-    G.q = q; G.busy = false;
+    G.q = q; G.busy = false; G.shown = performance.now();
     var worth = Math.ceil((G.streak + 1) / 2);
     var el = document.querySelector('.mz-v1752'); if(!el) return;
     el.innerHTML = '<div class="hud"><span>문제 <b>' + (G.i + 1) + '</b> / 10 · 연속 <b>' + G.streak + '</b></span><span>카드 <b>' + G.cards + '</b>장</span></div>'
@@ -41960,7 +41985,7 @@ var UPDATES = [
     [].forEach.call(el.querySelectorAll('.mode button'), function(b){ b.addEventListener('pointerdown', function(e){ e.preventDefault(); answer(+b.getAttribute('data-i')); }); });
   }
   function answer(i){
-    if(!G || G.busy) return; G.busy = true;
+    if(!G || G.busy || performance.now() - (G.shown || 0) < 400) return; G.busy = true;
     var q = G.q, ok = q.c[i] === q.a, bs = document.querySelectorAll('.mz-v1752 .mode button');
     [].forEach.call(bs, function(b, j){ if(q.c[j] === q.a){ b.style.background = '#2f8f57'; b.style.borderColor = '#77d69b'; } else if(j === i){ b.style.background = '#a33b2e'; } });
     G.i++;
