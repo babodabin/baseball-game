@@ -29390,16 +29390,18 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
     main.appendChild(tile('💰', '구단 경영', eco() ? '돈·모기업·스폰서·감독·시설' : '감독·구단주·시설', "openOpsPageV14('openClubBizV14')"));
     /* v1.7.48 운영 정리(형 2026-12-25) — 실황: 구단 경영 · 1군 선수 훈련(포지션 업그레이드) · 타격 코치 · 투수 코치 · 시즌 고르기 · 특별 선수 (2군 · 계약 칸 없앰) */
     if(state.mode === 'live' && typeof window.openPosUpV1749 === 'function'){
+      /* 형(2026-12-25): 특별 선수는 위쪽(구단 경영 바로 다음) */
+      if(typeof window.openKeepV1748 === 'function' && typeof window.seasonPickYearV1748 === 'function' && window.seasonPickYearV1748()) main.appendChild(tile('⭐', '특별 선수', '모은 카드에서 2명', "openKeepV1748()"));
       main.appendChild(tile('🏋️', '1군 선수 훈련', (function(){ try{ var q = window.posUpPtsV1749(); return q.stove ? '스토브리그 · 남은 ' + q.pts + '번' : '스토브리그에 훈련'; }catch(_){ return '포지션별 업그레이드'; } })(), "openPosUpV1749()"));
       main.appendChild(tile('🏏', '타격 코치', '타격 · 장타 · 선구안', "openCoachV1749('batCoach')"));
       main.appendChild(tile('⚾', '투수 코치', '제구 · 변화구 · 체력', "openCoachV1749('pitCoach')"));
       if(typeof window.openSeasonSelectV1748 === 'function') main.appendChild(tile('📅', '시즌 고르기', '2015~2026 · 그 해 실제 선수', "openSeasonSelectV1748()"));
-      if(typeof window.openNewsPhotosV1729 === 'function') main.appendChild(tile('📷', '선수 사진', '사진첩에서 선수마다', "openNewsPhotosV1729('players')"));
-      if(typeof window.openKeepV1748 === 'function' && typeof window.seasonPickYearV1748 === 'function' && window.seasonPickYearV1748()) main.appendChild(tile('⭐', '특별 선수', '모은 카드에서 2명', "openKeepV1748()"));
+      /* 선수 사진은 아래 '운영 도구' 칸에(형) */
+      if(tools && typeof window.openNewsPhotosV1729 === 'function' && !tools.querySelector('[data-tile-pl1751]')){ var tp = tile('📷', '선수 사진', '사진첩에서 선수마다', "openNewsPhotosV1729('players')"); tp.setAttribute('data-tile-pl1751', '1'); tools.insertBefore(tp, tools.firstChild); }
       var ai0 = body.querySelector('.front-pane[data-fpane="ai"]');
       if(ai0 && ai0.children.length && !ai0.querySelector('.ai-pane-empty-v3432')) main.appendChild(tile('🤖', 'AI 구단', '상대 구단 운영·소식', "openMarketSectionV108('ai')"));
       var tt0 = main.parentElement && main.parentElement.querySelector('.front-menu-title-v999');
-      if(tt0) tt0.innerHTML = '<span>🏢　구단 운영</span><button type="button" class="ops-gear-v14" onclick="openGameSettingsV462()">⚙️ 설정</button>';
+      if(tt0) tt0.innerHTML = '<span>🏢　구단 운영</span>';   /* 형(2026-12-25): 설정이 두 개 → 운영 도구의 설정만 */
       return;
     }
     /* v1.7.12 · 선수단을 1군 · 2군 두 칸으로(사용자) */
@@ -37558,7 +37560,7 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
     var keepY = sh.scrollTop, mode = arguments[0];
     if(mode === 'players') h = '<div class="top"><div class="pname">📷 선수 사진</div><button class="close" onclick="closeSheet()">✕</button></div>' + playersHtml() + '<button type="button" class="btn ghost" style="margin-top:12px" onclick="closeSheet()">닫기</button>';
     sh.innerHTML = h; if(mk) mk.classList.add('on');
-    if(mode === 'players' && window.__plKeepY) { sh.scrollTop = keepY; window.__plKeepY = 0; }
+    if(mode === 'players' && window.__plKeepY) { sh.scrollTop = keepY; window.__plKeepY = 0; } else sh.scrollTop = 0;   /* 형: 사진 넣기 창은 맨 위에서 시작 */
   };
 
   /* ── 맨 위 띠 + 속보 띠 ── */
