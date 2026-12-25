@@ -37417,6 +37417,8 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
       /* 형(2026-12-25 "파일이 커서 안 나와"): 묶음을 앵커 · 야구장 두 파일로 나눔 — 파일에 들어 있는 칸만 바꾸고 없는 칸은 그대로 둠 */
       var P = {urgent:ok(o.anchorUrgent), sports:ok(o.anchorSports || o.anchor), stadium:ok(o.stadium)};
       ['urgent', 'sports', 'stadium'].forEach(function(k){ if(!P[k].length) P[k] = pool(k) || []; });
+      /* 형(2026-12-25): 더하기 묶음(add:true, 예: 여자그룹2만) — 원래 사진은 두고 새 사진만 더함 */
+      if(o.add){ ['urgent', 'sports', 'stadium'].forEach(function(k){ var cur = (pool(k) || []).slice(), add = ok(k === 'urgent' ? o.anchorUrgent : k === 'sports' ? (o.anchorSports || o.anchor) : o.stadium); add.forEach(function(u){ if(cur.indexOf(u) < 0) cur.push(u); }); P[k] = cur; }); }
       idbDo('readwrite', function(s){ s.delete('pool:anchor'); s.put(P.urgent, 'pool:urgent'); s.put(P.sports, 'pool:sports'); return s.put(P.stadium, 'pool:stadium'); }).then(function(){
         delete PH['pool:anchor']; PH['pool:urgent'] = P.urgent; PH['pool:sports'] = P.sports; PH['pool:stadium'] = P.stadium; titlePick = null;
         applyHeader(); window.openNewsPhotosV1729();

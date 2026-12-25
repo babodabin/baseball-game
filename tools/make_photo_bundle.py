@@ -29,3 +29,8 @@ def write(name, o):
     p = os.path.join(ROOT, name); open(p, 'w', encoding='utf-8').write(json.dumps(o)); print('→', name, round(os.path.getsize(p) / 1e6, 1), 'MB')
 write('뉴스사진묶음_앵커.json', {'kind': 'wts-news-photos', 'v': 4, 'made': day, 'anchorUrgent': news, 'anchorSports': girls + news + sports})
 write('뉴스사진묶음_야구장.json', {'kind': 'wts-news-photos', 'v': 4, 'made': day, 'stadium': stadium})
+# 폴더 하나만 '더하기 묶음'으로(형 2026-12-25 — 여자그룹2) — 넣으면 원래 앵커 사진에 더해짐(v1.7.48 고침부터)
+#   python tools/make_photo_bundle.py 여자그룹2
+if len(sys.argv) > 1:
+    for name in sys.argv[1:]:
+        write('뉴스사진묶음_' + name + '.json', {'kind': 'wts-news-photos', 'v': 4, 'add': True, 'made': day, 'anchorSports': folder(name, 560)})
