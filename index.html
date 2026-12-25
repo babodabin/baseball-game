@@ -21156,7 +21156,9 @@ window.jumpOffseasonTaskV66=function(key){
     try{
       if(typeof BASE_TEAMS_V465!=='undefined'&&Array.isArray(BASE_TEAMS_V465)){
         TEAMS.length=0;
-        BASE_TEAMS_V465.filter(isBaseTeam).forEach(t=>TEAMS.push(t));
+        /* v1.7.48 형(2026-12-25): 시즌 고르기 8 · 9구단 해는 그 해 있던 구단만(state.seasonPickV1748.active) */
+        const act=(state&&state.mode==='live'&&state.seasonPickV1748&&Array.isArray(state.seasonPickV1748.active))?state.seasonPickV1748.active:null;
+        BASE_TEAMS_V465.filter(t=>isBaseTeam(t)&&(!act||act.indexOf(String(t.id))>=0)).forEach(t=>TEAMS.push(t));
       }else{
         const keep=(TEAMS||[]).filter(isBaseTeam);
         TEAMS.length=0;keep.forEach(t=>TEAMS.push(t));
@@ -29395,7 +29397,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
       main.appendChild(tile('🏋️', '1군 선수 훈련', (function(){ try{ var q = window.posUpPtsV1749(); return q.stove ? '스토브리그 · 남은 ' + q.pts + '번' : '스토브리그에 훈련'; }catch(_){ return '포지션별 업그레이드'; } })(), "openPosUpV1749()"));
       main.appendChild(tile('🏏', '타격 코치', '타격 · 장타 · 선구안', "openCoachV1749('batCoach')"));
       main.appendChild(tile('⚾', '투수 코치', '제구 · 변화구 · 체력', "openCoachV1749('pitCoach')"));
-      if(typeof window.openSeasonSelectV1748 === 'function') main.appendChild(tile('📅', '시즌 고르기', '2015~2026 · 그 해 실제 선수', "openSeasonSelectV1748()"));
+      if(typeof window.openSeasonSelectV1748 === 'function') main.appendChild(tile('📅', '시즌 고르기', '1991~2026 · 그 해 실제 선수', "openSeasonSelectV1748()"));
       /* 선수 사진은 아래 '운영 도구' 칸에(형) */
       if(tools && typeof window.openNewsPhotosV1729 === 'function' && !tools.querySelector('[data-tile-pl1751]')){ var tp = tile('📷', '선수 사진', '사진첩에서 선수마다', "openNewsPhotosV1729('players')"); tp.setAttribute('data-tile-pl1751', '1'); tools.insertBefore(tp, tools.firstChild); }
       var ai0 = body.querySelector('.front-pane[data-fpane="ai"]');
@@ -29411,7 +29413,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
     if(offseason() && state.mode !== 'live') main.appendChild(tile('📝', 'FA·계약', 'FA·레전드·연봉·방출', "openMarketSectionV108('front')"));   /* v1.7.45 실황만(형): FA 없음 */
     else main.appendChild(tile('📝', '계약', '연봉 협상·방출', "openMarketSectionV108('front')"));
     /* v1.7.12 · 트레이드 + 스카우트 → 스카우트/트레이드 한 칸(외국인 스카우트 · 신인 드래프트 · 트레이드) */
-    if(state.mode === 'live'){ if(typeof window.openSeasonSelectV1748 === 'function') main.appendChild(tile('📅', '시즌 고르기', '2015~2026 · 그 해 실제 선수', "openSeasonSelectV1748()")); if(typeof window.openKeepV1748 === 'function' && typeof window.seasonPickYearV1748 === 'function' && window.seasonPickYearV1748()) main.appendChild(tile('⭐', '특별 선수', '모은 카드에서 2명', "openKeepV1748()")); }   /* v1.7.45 실황만(형 2026-12-25): 스카우트 · 트레이드 · 신인 없앰 · v1.7.48 시즌 고르기는 특별 선수 칸 */
+    if(state.mode === 'live'){ if(typeof window.openSeasonSelectV1748 === 'function') main.appendChild(tile('📅', '시즌 고르기', '1991~2026 · 그 해 실제 선수', "openSeasonSelectV1748()")); if(typeof window.openKeepV1748 === 'function' && typeof window.seasonPickYearV1748 === 'function' && window.seasonPickYearV1748()) main.appendChild(tile('⭐', '특별 선수', '모은 카드에서 2명', "openKeepV1748()")); }   /* v1.7.45 실황만(형 2026-12-25): 스카우트 · 트레이드 · 신인 없앰 · v1.7.48 시즌 고르기는 특별 선수 칸 */
     else if(typeof window.openScoutTradeHubV1712 === 'function') main.appendChild(tile('🔭', '스카우트/트레이드/신인', '외국인·신인 드래프트·트레이드', "openOpsPageV14('openScoutTradeHubV1712')"));
     else { main.appendChild(tile('↔️', '트레이드', '선수 영입·맞교환', "openOpsPageV14('openTradeSheet')"));
     if(state.mode === 'sim') main.appendChild(tile('🔭', '스카우트', '신인 드래프트 정보', "openOpsPageV14('openScoutV102')")); }   /* 실황은 드래프트가 없다 */
@@ -40157,7 +40159,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-12-25","season":2026,"moves":[["HH","LG"
 /* 어플점검 규칙(2026-11-28): 올릴 때마다 여기 맨 위에 한 줄 [날짜, 버전, 바뀐 것] — 버전은 APP_VERSION 과 같게.
    설정 창 맨 아래 [📜 업데이트 기록] 버튼으로 봄. v1.7.0 이전은 git 기록에만. ?nov1744u 로 끔 */
 var UPDATES = [
-  ['2026-12-25', 'v1.7.48', "📅 시즌 고르기(2015~2026 · 게임 중 운영 칸에서도 · ⭐ 특별 선수 2명은 모은 카드에서(실황도) · 그 해 구단 이름) · 운영 정리(1군 선수 훈련 = 포지션 업그레이드, 스토브리그마다 4번 · 타격/투수 코치 칸 · 2군 · 계약 · 연봉 요구 없앰 · 💰 돈 없앰) · 🎯 시즌 목표(경기 화면 · 시즌 시작 전에 고름 · 딱 맞히면 보너스 팩) · 경기 뒤 뉴스는 눌러야(앵커 사진 한 주(6경기)마다 바뀜 · 사진첩에서 여러 장 넣기 · ⚙️ 설정에 📷 뉴스 사진 넣기 · ⚾ 선수 사진도 사진첩에서 · 운영에 📷 선수 사진 칸(뉴스 사진 넣기와 따로) · 선수 창에 사진 넣기 · 스포츠 뉴스 사진 크게) · 어플 이름 · 제목 야구단 키우기 · 새 아이콘 · 시즌 끝 화면에 우승팀 로고 · 골든글러브(이번 시즌 기록 + 실제) · 처음에 쉬운 버전 · 어려운 버전 · 구단주 · 분위기 · 관중 → 선수 컨디션 · 🃏 팩 = 실제 하루 1팩(일주일치) + 실제로 이긴 날 +1 + 게임 카드(경기 3/1 · 주 10/5 · 달 30/10 · 시즌 100/50장) · 👑 왕관(MVP · 영구결번 · 레전드 · 골든글러브, 4~6달에 1장 · 시작 왕관 고르기) · 별 비율 10구단 같게 · 조각 없앰 · 팩 1 · 10 · 100개 열기 · 자동 열기 · 도감에 👑 왕관 카드 누구인지 보이기 · ⚾ 미니게임(스트라이크 존 9칸 — 타격: 노린 칸 홈런 3 · 옆 칸 안타 1 / 투구: 삼진 2 · 아웃 1 · 3연속부터 +1 · 공 10개 · 하루 3판) · 🧠 야구 퀴즈(연속으로 맞힐수록 카드 ↑ · 하루 3판)"],
+  ['2026-12-25', 'v1.7.48', "📅 시즌 고르기(1991~2026 — 8 · 9구단 시절도 · 게임 중 운영 칸에서도 · ⭐ 특별 선수 2명은 모은 카드에서(실황도) · 그 해 구단 이름) · 운영 정리(1군 선수 훈련 = 포지션 업그레이드, 스토브리그마다 4번 · 타격/투수 코치 칸 · 2군 · 계약 · 연봉 요구 없앰 · 💰 돈 없앰) · 🎯 시즌 목표(경기 화면 · 시즌 시작 전에 고름 · 딱 맞히면 보너스 팩) · 경기 뒤 뉴스는 눌러야(앵커 사진 한 주(6경기)마다 바뀜 · 사진첩에서 여러 장 넣기 · ⚙️ 설정에 📷 뉴스 사진 넣기 · ⚾ 선수 사진도 사진첩에서 · 운영에 📷 선수 사진 칸(뉴스 사진 넣기와 따로) · 선수 창에 사진 넣기 · 스포츠 뉴스 사진 크게) · 어플 이름 · 제목 야구단 키우기 · 새 아이콘 · 시즌 끝 화면에 우승팀 로고 · 골든글러브(이번 시즌 기록 + 실제) · 처음에 쉬운 버전 · 어려운 버전 · 구단주 · 분위기 · 관중 → 선수 컨디션 · 🃏 팩 = 실제 하루 1팩(일주일치) + 실제로 이긴 날 +1 + 게임 카드(경기 3/1 · 주 10/5 · 달 30/10 · 시즌 100/50장) · 👑 왕관(MVP · 영구결번 · 레전드 · 골든글러브, 4~6달에 1장 · 시작 왕관 고르기) · 별 비율 10구단 같게 · 조각 없앰 · 팩 1 · 10 · 100개 열기 · 자동 열기 · 도감에 👑 왕관 카드 누구인지 보이기 · 👑 왕관 업그레이드(타자 ↔ 타자 · 투수 ↔ 투수 왕관을 재료로 +5까지) · ⚾ 미니게임(스트라이크 존 9칸 — 타격: 노린 칸 홈런 3 · 옆 칸 안타 1 / 투구: 삼진 2 · 아웃 1 · 3연속부터 +1 · 공 10개 · 하루 3판) · 🧠 야구 퀴즈(연속으로 맞힐수록 카드 ↑ · 하루 3판)"],
   ['2026-12-25', 'v1.7.47', "실황은 선수가 안 늙어서 선수 화면의 나이 단계(성장기 · 전성기 · 유지기 · 쇠퇴기) · 성장 유형 · 성장 전망 · 육성 등급 표시를 뺌"],
   ['2026-12-25', 'v1.7.46', "🃏 카드 2단계: 1982~2026 옛 선수 카드(구단마다 300~850장 · 시대별로 시즌마다 열림 · 레전드 스페셜판) · 📡 실황 선수단 업데이트(2026-12-25): 겨울 이적 6건(구자욱 삼성→SSG · 박시후 SSG→삼성 · 홍창기 LG→KIA · 박민 KIA→LG · 김호령 KIA→키움 · 박동원 LG→두산) · 시즌 막판 1군 선수 3명 추가(박준영 · 안재연 · 이성규)"],
   ['2026-12-25', 'v1.7.45', "🃏 카드 모으기 1단계: 아래 메뉴 맨 앞 카드 · 우리 구단 선수 카드 · 팩 열기(6경기마다 · 10승마다 · 시즌 끝 순위) · 도감 · 별 ★1~5 · 좋은 시즌 카드 · 세트 보상"],
@@ -40788,9 +40790,9 @@ var UPDATES = [
     var cr = Object.keys(P).filter(function(id){ return P[id].s === 6; }).sort(function(a, b){ return String(P[a].era).localeCompare(String(P[b].era)) || String(P[a].n).localeCompare(String(P[b].n)); });
     if(cr.length){
       var ch = cr.filter(function(id){ return (c.own[id] || 0) > 0; }).length;
-      h += '<div class="sh" style="margin:14px 0 6px">👑 왕관 카드 <span class="dim">' + ch + ' / ' + cr.length + '</span></div><div class="cv5-g">' + cr.map(function(id){
-        var n = c.own[id] || 0, o = P[id];
-        return n > 0 ? cardHtml(id, n > 1 ? '<small>×' + n + '</small>' : '') : '<div class="cv5-no cv5-nocr"><span style="font-size:18px">👑</span><b style="color:#d9c89a;font-size:12px">' + esc(o.n) + '</b><small style="padding:0 4px;text-align:center">' + esc(String(o.note || '').replace(/^👑\s*/, '')) + '</small></div>';
+      h += '<div class="sh" style="margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center"><span>👑 왕관 카드 <span class="dim">' + ch + ' / ' + cr.length + '</span></span>' + (ch && typeof window.openCrownUpV1753 === 'function' ? '<button class="btn" style="width:auto;min-height:44px;padding:0 12px;font-size:13px" onclick="openCrownUpV1753()">👑 업그레이드</button>' : '') + '</div><div class="cv5-g">' + cr.map(function(id){
+        var n = c.own[id] || 0, o = P[id], lv = (c.crownLvV1753 || {})[id] || 0, used = (c.crownUsedV1753 || {})[id] || 0;
+        return n > 0 ? cardHtml(id, (lv ? '<small style="color:#f6c453;font-weight:900">+' + lv + '</small>' : '') + (n - used > 1 ? '<small>×' + (n - used) + '</small>' : n - used <= 0 ? '<small>재료로 씀</small>' : '')) : '<div class="cv5-no cv5-nocr"><span style="font-size:18px">👑</span><b style="color:#d9c89a;font-size:12px">' + esc(o.n) + '</b><small style="padding:0 4px;text-align:center">' + esc(String(o.note || '').replace(/^👑\s*/, '')) + '</small></div>';
       }).join('') + '</div>';
     }
     var k = 0;
@@ -40946,7 +40948,7 @@ var UPDATES = [
    state.seasonPickV1748 = {start:시작 년} · 지금 시즌 = start + 연차 - 1. ?nov1748 로 끔 */
 (function(){
   if(/[?&]nov1748\b/.test(location.search)) return;
-  var VER = 'v1.7.48', MIN = 2015, MAX = 2026, CACHE = {};
+  var VER = 'v1.7.48', MIN = 1991, MAX = 2026, CACHE = {};   /* 형(2026-12-25): 8구단(1991~2012) · 9구단(2013~2014)까지 */
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function SP(){ try{ return state && state.mode === 'live' && state.seasonPickV1748; }catch(_){ return null; } }
   /* v1.7.48 게임 중에 시즌 고르기(형): 지금 시즌 = S.cur(고른 해) · 다음 시즌 = S.next(고르면) 아니면 cur + 1. 옛 저장(start 만)은 start + 연차 - 1 */
@@ -40961,11 +40963,47 @@ var UPDATES = [
     return fetch('data/seasons/' + y + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j) CACHE[y] = j; return j; }).catch(function(){ return null; });
   }
   /* 10구단 명단을 그 해 명단으로 */
+  var BASE10 = ['LG', 'HH', 'KIA', 'SS', 'DS', 'LT', 'SSG', 'NC', 'KT', 'KW'];
+  var SLOT = {'쌍방울':'SSG', '태평양':'KW', '현대':'KW'}, FULL = {'쌍방울':'쌍방울 레이더스', '태평양':'태평양 돌핀스', '현대':'현대 유니콘스'};
+  function byFrOf(D){ var byFr = {}, slot = {}; (D.teams || []).forEach(function(t){ if(t.fr) byFr[t.fr] = t; }); (D.teams || []).forEach(function(t){ if(!t.fr && SLOT[t.team] && !byFr[SLOT[t.team]]){ byFr[SLOT[t.team]] = t; slot[SLOT[t.team]] = FULL[t.team] || t.team; } }); return {byFr:byFr, slot:slot}; }
+  window.seasonSlotsV1754 = function(D){ return byFrOf(D); };
+  /* 그 해 우리 구단(이어받은 구단)이 있었는지 — NC 2013~ · KT 2015~ · SSG(SK) 2000~ · 키움(히어로즈) 2008~ */
+  function teamYearOk(tid, y){ return !(tid === 'NC' && y < 2013 || tid === 'KT' && y < 2015 || tid === 'SSG' && y < 2000 || tid === 'KW' && y < 2008); }
+  function yearGrid(tid, click, onY){
+    var g = [['10구단', 2026, 2015], ['9구단', 2014, 2013], ['8구단', 2012, 1991]];
+    return g.map(function(x){
+      var b = []; for(var y = x[1]; y >= x[2]; y--){ var ok = !tid || teamYearOk(tid, y); b.push('<button class="btn ' + (y === onY ? '' : 'ghost') + '" style="min-height:44px;padding:0' + (ok ? '' : ';opacity:.35') + '"' + (ok ? ' onclick="' + click(y) + '"' : ' disabled') + '>' + y + '</button>'); }
+      return '<div class="dim" style="font-size:12px;margin:10px 0 4px">' + x[0] + ' (' + x[2] + (x[1] !== x[2] ? '~' + x[1] : '') + ')</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + b.join('') + '</div>';
+    }).join('') + '<div class="hint" style="margin-top:8px">흐린 해는 우리 구단이 없던 해예요. 쌍방울 · 태평양 · 현대는 상대 팀으로 나와요. 6 · 7구단(1982~1990)은 다음에</div>';
+  }
+  /* 그 해 있던 구단만 TEAMS 에(실황 기본 10구단 순서) */
+  function applyActive(){
+    try{
+      var S = SP(), act = S && Array.isArray(S.active) ? S.active : null;
+      /* 그 시절 실제 시즌 경기 수(8구단 126 · 133, 9구단 128) — 10구단은 144 */
+      var yy = S && S.cur, tgt = 144;
+      if(yy && yy < 2015){ tgt = yy >= 2013 ? 128 : yy >= 2009 ? 133 : yy >= 2005 ? 126 : yy >= 1999 ? 133 : 126; }
+      window.SEASON_TARGET_V16 = tgt;
+      if(typeof BASE_TEAMS_V465 === 'undefined') return;
+      var want = BASE_TEAMS_V465.filter(function(t){ return BASE10.indexOf(String(t.id)) >= 0 && (!act || act.indexOf(String(t.id)) >= 0); });
+      if(TEAMS.length === want.length && want.every(function(t, i){ return TEAMS[i] === t; })) return;
+      TEAMS.length = 0; want.forEach(function(t){ TEAMS.push(t); });
+    }catch(e){ console.error(VER, e); }
+  }
+  window.seasonApplyActiveV1754 = applyActive;
   function swap(D){
-    var byFr = {}; (D.teams || []).forEach(function(t){ if(t.fr) byFr[t.fr] = t; });
+    var BF = byFrOf(D), byFr = BF.byFr;
     var real = {};
-    Object.keys(state.players || {}).forEach(function(tid){
-      var t = byFr[tid]; if(!t) return;
+    state.players = state.players || {};
+    var S0 = state.seasonPickV1748; if(S0){ S0.active = BASE10.filter(function(id){ return byFr[id]; }); S0.slotNames = BF.slot; }
+    BASE10.forEach(function(tid){
+      var t = byFr[tid];
+      if(!t){
+        /* 그 해 없던 구단(예: 2012 이전 NC · 2014 이전 KT) — 명단 · 상태에서 빼 둠(그 구단이 생기는 해에 다시 만듦) */
+        delete state.players[tid];
+        ['lineups', 'rotOrder', 'squadLevel', 'pitchPlan', 'health', 'spLast', 'rot'].forEach(function(k){ try{ if(state[k]) delete state[k][tid]; }catch(_){ } });
+        return;
+      }
       state.players[tid] = {bat:t.bat.map(function(x){ return x[0].slice(); }), pit:t.pit.map(function(x){ return x[0].slice(); }), age:{bat:t.bat.map(function(x){ return x[1]; }), pit:t.pit.map(function(x){ return x[1]; })}};
       try{ if(state.lineups) state.lineups[tid] = null; if(state.rotOrder) state.rotOrder[tid] = null; if(state.pitchPlan) state.pitchPlan[tid] = null; if(state.squadLevel) state.squadLevel[tid] = {}; if(state.rot) state.rot[tid] = 0; }catch(_){ }
       ['bat', 'pit'].forEach(function(k){ state.players[tid][k].forEach(function(p){ real[k + '|' + p[0]] = 1; }); });
@@ -40992,8 +41030,19 @@ var UPDATES = [
     try{ if(window.LIVE_UPDATE_V1737) state.liveUpdV1737 = window.LIVE_UPDATE_V1737.ver; }catch(_){ }
     state.liveRealV1737 = real; state.liveRealVerV1737 = state.liveUpdV1737;
     state.seasonPickV1748.loaded = D.year;
+    applyActive();
     names();
   }
+  /* 구단 수가 바뀌는 해(2012 → 2013 · 2014 → 2015 · 고른 해)면 0경기 시즌을 그 해 구단으로 다시 만듦(일정 · 순위표) */
+  function reseasonIfNeeded(){
+    try{
+      if(!state.season || +state.season.day > 0 || state.season.post) return;
+      var ids = TEAMS.map(function(t){ return String(t.id); }).sort().join(','), have = Object.keys(state.season.rec || {}).sort().join(',');
+      var n = TEAMS.length, want = (typeof seasonCyclesV16 === 'function' ? seasonCyclesV16(n) : 0) * (n % 2 ? n : n - 1), len = (state.season.sched || []).length;
+      if((ids !== have || (want && len !== want)) && typeof window.__baseNewSPV1754 === 'function'){ window.__baseNewSPV1754.apply(window, []); }
+    }catch(e){ console.error(VER, e); }
+  }
+  window.seasonReseasonV1754 = reseasonIfNeeded;
   /* 시작: 구단 → (실황 2026 / 시즌 고르기) */
   var baseMode = window.openModeSheet;
   if(typeof baseMode === 'function'){
@@ -41005,8 +41054,7 @@ var UPDATES = [
         sh.innerHTML = '<div class="top"><div class="pname">' + esc(t.name) + '</div><button class="close" onclick="closeSheet()">✕</button></div>'
           + '<div class="mode-btns"><button class="primary" onclick="seasonPickStartV1748(\'' + t.id + '\',0)">📡 실황 2026<small>지금 실제 선수 · 실제 이적은 업데이트로</small></button></div>'
           + '<div class="sh" style="margin:14px 0 6px">📅 시즌 고르기 <span class="dim">그 해 실제 선수로 시작 · 시즌을 끝내면 다음 해로</span></div>'
-          + '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + yrs.map(function(y){ return '<button class="btn ghost" style="min-height:44px;padding:0" onclick="seasonPickStartV1748(\'' + t.id + '\',' + y + ')">' + y + '</button>'; }).join('') + '</div>'
-          + '<div class="hint" style="margin-top:8px">지금은 10구단 시즌(2015~2026). 그 전 시즌(8구단 · 6구단)은 다음 업데이트에서 열려요</div>';
+          + yearGrid(t.id, function(y){ return 'seasonPickStartV1748(\'' + t.id + '\',' + y + ')'; }, null);
         if(mk) mk.classList.add('on'); sh.scrollTop = 0;
       }catch(e){ console.error(VER, e); return baseMode.apply(this, arguments); }
     };
@@ -41030,7 +41078,7 @@ var UPDATES = [
       try{
         if(pend && mode === 'live'){
           state.seasonPickV1748 = {start:pend.year, cur:pend.year, yearAt:+state.year || 1};
-          swap(pend.D);
+          swap(pend.D); reseasonIfNeeded();
           try{ save(); }catch(_){ }
           try{ if(typeof refreshHeader === 'function') refreshHeader(); if(typeof renderTeamHome === 'function') renderTeamHome(); }catch(_){ }
         } else if(state.seasonPickV1748 && mode !== 'live'){ delete state.seasonPickV1748; }
@@ -41048,6 +41096,7 @@ var UPDATES = [
   }
   var baseNew = window.newSeason;
   if(typeof baseNew === 'function'){
+    window.__baseNewSPV1754 = baseNew;
     var ns = function(){
       var r = baseNew.apply(this, arguments);
       try{
@@ -41056,7 +41105,7 @@ var UPDATES = [
         if(S && S.yearAt != null && (+state.year || 1) > S.yearAt){ var base0 = S.cur; S.cur = S.next || (base0 != null ? Math.min(MAX, base0 + 1) : null); delete S.next; S.yearAt = +state.year || 1; if(S.cur == null) delete state.seasonPickV1748; }
         else if(S && S.cur == null && S.next){ S.cur = S.next; delete S.next; S.yearAt = +state.year || 1; }
         S = SP();
-        if(S && S.cur != null){ var y = curYear(); if(S.loaded !== y){ var D = CACHE[y]; if(D){ swap(D); try{ save(); }catch(_){ } } else load(y).then(function(D2){ if(D2 && SP() && curYear() === y && SP().loaded !== y && state.season && !state.season.day){ swap(D2); try{ save(); }catch(_){ } } }); } }
+        if(S && S.cur != null){ var y = curYear(); if(S.loaded !== y){ var D = CACHE[y]; if(D){ swap(D); reseasonIfNeeded(); try{ save(); }catch(_){ } } else load(y).then(function(D2){ if(D2 && SP() && curYear() === y && SP().loaded !== y && state.season && !state.season.day){ swap(D2); reseasonIfNeeded(); try{ save(); }catch(_){ } } }); } }
       }catch(e){ console.error(VER, e); }
       return r;
     };
@@ -41073,9 +41122,8 @@ var UPDATES = [
       var yrs = []; for(var y = MAX; y >= MIN; y--) yrs.push(y);
       sh.innerHTML = '<div class="top"><div class="pname">📅 시즌 고르기</div><button class="close" onclick="closeSheet()">✕</button></div>'
         + '<div class="hint" style="margin:4px 0 10px">지금: <b>' + (cur ? cur + ' 시즌' : '실황 2026') + '</b>' + (nx ? ' · 다음: <b>' + nx + ' 시즌</b>' : '') + '<br>' + (fresh ? '아직 경기를 안 해서 고르면 <b>바로</b> 그 해 실제 선수로 바뀌어요.' : '시즌 중이라 고른 해는 <b>다음 시즌부터</b> 시작해요.') + ' 돈 · 인기 · 카드 · 도감은 그대로 이어져요</div>'
-        + '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + yrs.map(function(y){ var on = y === (fresh ? cur : (nx || null)); return '<button class="btn ' + (on ? '' : 'ghost') + '" style="min-height:44px;padding:0" onclick="seasonSelectV1748(' + y + ')">' + y + '</button>'; }).join('') + '</div>'
+        + yearGrid(state.myTeam, function(y){ return 'seasonSelectV1748(' + y + ')'; }, fresh ? cur : (nx || null))
         + (nx && !fresh ? '<button class="btn ghost" style="margin-top:10px" onclick="seasonSelectV1748(0)">다음 시즌 고른 것 취소</button>' : '')
-        + '<div class="hint" style="margin-top:8px">지금은 10구단 시즌(2015~2026). 그 전 시즌은 다음 업데이트에서 열려요</div>'
         + '<button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">닫기</button>';
       if(mk) mk.classList.add('on'); sh.scrollTop = 0;
     }catch(e){ console.error(VER, e); }
@@ -41090,9 +41138,9 @@ var UPDATES = [
       load(y).then(function(D){
         if(!D){ (window.showAlert || alert)(y + ' 시즌 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return closeSheet(); }
         S.cur = y; S.start = S.start || y; S.yearAt = +state.year || 1; delete S.next;
-        swap(D); try{ save(); }catch(_){ }
+        swap(D); reseasonIfNeeded(); try{ save(); }catch(_){ }
         try{ if(typeof refreshHeader === 'function') refreshHeader(); if(typeof renderTeamHome === 'function') renderTeamHome(); if(typeof renderGameSetup === 'function') renderGameSetup(); }catch(_){ }
-        closeSheet(); (window.showAlert || alert)('📅 ' + y + ' 시즌으로 바꿨어요 — 10구단 모두 ' + y + ' 실제 선수');
+        closeSheet(); (window.showAlert || alert)('📅 ' + y + ' 시즌으로 바꿨어요 — ' + TEAMS.length + '구단 모두 ' + y + ' 실제 선수');
       });
     }catch(e){ console.error(VER, e); }
   };
@@ -41121,7 +41169,7 @@ var UPDATES = [
         var ch = k === 'bat' ? 'b' : 'p';
         /* 실황은 지금 우리 팀에 있는 선수 카드는 빼기(이미 명단에 있어서 데려와도 그대로) */
         var here = {}; if(!SP()){ try{ var tm = getTeam(state.myTeam); (tm[k] || []).forEach(function(q){ if(!/^⭐/.test(String(q[0]))) here[String(q[1] || q[0]).replace(/\s*\(.*\)$/, '')] = 1; }); }catch(_){ } }
-        var ids = Object.keys(own).filter(function(id){ return own[id] > 0 && P[id] && id[0] === ch && pidOf(id) && cardYears(id, P[id]).length && !here[String(P[id].n)]; });
+        var ids = Object.keys(own).filter(function(id){ return own[id] - (((CV && CV.C && CV.C().crownUsedV1753) || {})[id] || 0) > 0 && P[id] && id[0] === ch && pidOf(id) && cardYears(id, P[id]).length && !here[String(P[id].n)]; });
         ids.sort(function(x, y){ return (P[y].s - P[x].s) || String(P[x].n).localeCompare(String(P[y].n)); });
         var n = ids.length, show = all ? ids : ids.filter(function(id, j){ return j < 30 || (K[k] && K[k].card === id); });
         if(!n) return '<div class="hint" style="margin:4px 0">아직 ' + (k === 'bat' ? '타자' : '투수') + ' 카드가 없어요 — 🃏 카드에서 팩을 열어 모아요</div>';
@@ -41130,7 +41178,7 @@ var UPDATES = [
           return '<button type="button" class="btn ' + (on ? '' : 'ghost') + '" style="min-height:48px;margin:3px 0;text-align:left;display:block;line-height:1.3" onclick="keepPickV1748(\'' + k + '\',\'' + id + '\')">' + (on ? '⭐ ' : '') + '<b>' + esc(o.n) + '</b> <span style="color:#f6c453">' + starTxt(o.s) + '</span><br><span class="dim" style="font-size:11.5px">' + esc(String(o.note || '').replace(/^👑\s*/, '')) + '</span></button>';
         }).join('') + (!all && n > show.length ? '<button type="button" class="btn ghost" style="min-height:44px" onclick="openKeepV1748(1)">카드 ' + n + '장 모두 보기</button>' : '');
       };
-      var cur = function(k){ var x = K[k]; return x && x.p ? ' · ⭐ ' + esc(String(x.p[1]).replace(/^⭐/, '')) + (x.year ? ' (' + x.year + ' 실력)' : '') : ''; };
+      var cur = function(k){ var x = K[k]; return x && x.p ? ' · ⭐ ' + esc(String(x.p[1]).replace(/^⭐/, '')) + (x.year ? ' (' + x.year + ' 실력' + (x.up ? ' · 👑+' + x.up : '') + ')' : '') : ''; };
       sh.innerHTML = '<div class="top"><div class="pname">⭐ 특별 선수</div><button class="close" onclick="closeSheet()">✕</button></div>'
         + '<div class="hint" style="margin:4px 0 10px">내가 모은 카드 중에서 다음 시즌' + (SP() ? '(' + (curYear() + 1 > MAX ? MAX : curYear() + 1) + ')' : '') + '에 데려갈 선수 — 타자 1명 · 투수 1명. 시즌판은 그 해 실력, 기본판은 대표 해, 👑 왕관은 가장 좋았던 해 실력으로 와요.</div>'
         + '<div class="sh">타자' + cur('bat') + '</div>' + list('bat')
@@ -41156,7 +41204,11 @@ var UPDATES = [
         });
         if(!best){ (window.showAlert || alert)(o.n + ' 선수 자료를 찾지 못했어요'); return; }
         S.keep = S.keep || {};
-        S.keep[k] = {p:best.row.slice(0, k === 'bat' ? 9 : 8), age:best.age || 30, pid:pid, card:id, year:best.year};
+        var row = best.row.slice(0, k === 'bat' ? 9 : 8);
+        /* 👑 업그레이드 단계마다 능력 +2(형 2026-12-25) */
+        var up = typeof window.crownLvV1753 === 'function' ? window.crownLvV1753(id) : 0;
+        if(up > 0){ (k === 'bat' ? [4, 5, 6, 7, 8] : [5, 6, 7]).forEach(function(ix){ if(Number.isFinite(+row[ix])) row[ix] = Math.min(99, +row[ix] + up * 2); }); }
+        S.keep[k] = {p:row, age:best.age || 30, pid:pid, card:id, year:best.year, up:up};
         try{ save(); }catch(_){ }
         var sc0 = document.getElementById('sheet') ? document.getElementById('sheet').scrollTop : 0;
         window.openKeepV1748(document.querySelectorAll('#sheet button[onclick^="keepPick"]').length > 62);
@@ -41190,6 +41242,7 @@ var UPDATES = [
   /* 그 해 구단 이름(넥센 · SK · 해태 · OB · 빙그레 · MBC) — 시즌 고르기 저장에서만, 다른 저장은 원래 이름 */
   var ORIG = {};
   function eraTeamName(id, y){
+    try{ var S1 = SP(); if(S1 && S1.slotNames && S1.slotNames[id]) return S1.slotNames[id]; }catch(_){ }
     if(id === 'KW') return y <= 2008 ? '우리 히어로즈' : y === 2009 ? '히어로즈' : y <= 2018 ? '넥센 히어로즈' : null;
     if(id === 'SSG') return y <= 2020 ? 'SK 와이번스' : null;
     if(id === 'KIA') return y <= 2000 ? '해태 타이거즈' : null;
@@ -41199,6 +41252,7 @@ var UPDATES = [
     return null;
   }
   function names(){
+    try{ if(SP() && Array.isArray(SP().active)) applyActive(); else window.SEASON_TARGET_V16 = 144; }catch(_){ }
     try{
       var y = curYear();
       (typeof TEAMS !== 'undefined' ? TEAMS : []).forEach(function(t){
@@ -41208,6 +41262,48 @@ var UPDATES = [
       });
     }catch(_){ }
   }
+  window.seasonTeamNamesV1748 = names;
+  /* 9구단(2013~2014)은 홀수라 날마다 한 팀이 쉼 — 우리가 쉬는 날 경기 화면이 내 경기를 찾다 멈췄음 → 쉬는 날 알림 · 경기 0이 아니면 저절로 다음 날로 */
+  var baseSetup = window.renderGameSetup;
+  if(typeof baseSetup === 'function'){
+    var busyBye = 0;
+    var rgs = function(){
+      var bye = false; try{ bye = typeof window.isMyByeDayV40 === 'function' && state && state.season && !(typeof seasonOver === 'function' && seasonOver()) && window.isMyByeDayV40(); }catch(_){ }
+      if(!bye) return baseSetup.apply(this, arguments);
+      if(+state.season.day > 0 && busyBye < 3 && typeof window.passByeDayV40 === 'function'){ busyBye++; try{ window.passByeDayV40(); }finally{ busyBye--; } return; }
+      try{
+        var gs = document.getElementById('gameSetup'), sd = document.getElementById('seasonDone'), gl = document.getElementById('gameLive');
+        if(sd) sd.style.display = 'none'; if(gl) gl.style.display = 'none'; if(gs) gs.style.display = '';
+        if(gs && !gs.querySelector('[data-bye-v1754]')){
+          var d = document.createElement('div'); d.setAttribute('data-bye-v1754', '1');
+          d.innerHTML = '<div class="notice"><b>🛌 오늘은 우리 구단 경기가 없어요.</b><br>' + TEAMS.length + '개 구단이라 날마다 한 팀씩 쉬어요. 다른 구단 경기만 하고 다음 날로 넘어가요.</div><button class="btn" onclick="passByeDayV40()">하루 넘기기</button>';
+          gs.appendChild(d);
+        }
+      }catch(e){ console.error(VER, e); }
+    };
+    window.renderGameSetup = rgs; try{ renderGameSetup = rgs; }catch(_){ }
+  }
+  /* 쌍방울 · 태평양 · 현대(이어받은 구단 없음)는 지금 구단 로고 대신 글자 동그라미 */
+  var BADGE = {}, ORIGLOGO = {};
+  function badge(id, nm, col){
+    var k = id + '|' + nm; if(BADGE[k]) return BADGE[k];
+    var ch = String(nm || '?').charAt(0), c = col || '#556';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="' + c + '" stroke="#fff" stroke-width="3"/><text x="32" y="42" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="28" fill="#fff">' + ch + '</text></svg>';
+    return BADGE[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  var SLOTCOL = {'쌍방울 레이더스':'#1F3C88', '태평양 돌핀스':'#2E7D9A', '현대 유니콘스':'#8A1C2B'};
+  function logos(){
+    try{
+      if(typeof TEAM_LOGO_DATA !== 'object') return;
+      var S = SP(), sl = (S && S.slotNames) || {};
+      ['SSG', 'KW'].forEach(function(id){
+        if(!(id in ORIGLOGO)) ORIGLOGO[id] = TEAM_LOGO_DATA[id];
+        TEAM_LOGO_DATA[id] = sl[id] ? badge(id, sl[id], SLOTCOL[sl[id]]) : ORIGLOGO[id];
+      });
+    }catch(_){ }
+  }
+  var baseNames = names;
+  names = function(){ baseNames(); logos(); };
   window.seasonTeamNamesV1748 = names;
   /* 맨 위 · 구단 홈에 "2016 시즌" 표시 */
   function tag(){
@@ -41894,6 +41990,62 @@ var UPDATES = [
   }
   var baseClose = window.closeSheet;
   if(typeof baseClose === 'function'){ var cs = function(){ stop(); return baseClose.apply(this, arguments); }; window.closeSheet = cs; try{ closeSheet = cs; }catch(_){ } }
+})();
+</script>
+<script id="crown-up-v1753">
+/* 👑 왕관 업그레이드(형 2026-12-25 "투수/타자 왕관끼리는 업그레이드 가능 — 워낙 확률이 낮으니까"):
+   왕관 카드마다 +0 ~ +5. 한 단계 = 같은 종류(타자 👑 ↔ 타자 👑 / 투수 👑 ↔ 투수 👑) 왕관 카드 1장을 재료로 씀(다른 선수도 · 같은 카드 2장째도 됨).
+   재료로 쓴 카드는 도감에 남고 '남은 장수'만 줄어듦(c.crownUsedV1753). 효과: ⭐ 특별 선수로 데려오면 단계마다 능력 +2. ?nov1753 로 끔 */
+(function(){
+  if(/[?&]nov1753\b/.test(location.search)) return;
+  var VER = 'v1.7.48 crown-up', MAXL = 5, PER = 2;
+  function CV(){ return window.cardsV1745; }
+  function C(){ try{ return CV().C(); }catch(_){ return null; } }
+  function P(){ try{ return CV().POOL(); }catch(_){ return {}; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function lv(id){ var c = C(); return (c && c.crownLvV1753 && c.crownLvV1753[id]) || 0; }
+  function avail(id){ var c = C(); if(!c) return 0; return Math.max(0, (c.own[id] || 0) - ((c.crownUsedV1753 || {})[id] || 0)); }
+  function crowns(kind){ var p = P(); return Object.keys(p).filter(function(id){ return p[id].s === 6 && (!kind || id[0] === kind); }); }
+  function sheet(html){ var sh = document.getElementById('sheet'), mk = document.getElementById('mask'); if(!sh) return; var y = sh.scrollTop; sh.innerHTML = html; if(mk) mk.classList.add('on'); return sh; }
+  window.crownLvV1753 = lv;
+  window.openCrownUpV1753 = function(target){
+    try{
+      var p = P(), c = C(); if(!c) return;
+      var mine = crowns().filter(function(id){ return avail(id) > 0; });
+      var row = function(id){ var o = p[id], L = lv(id); return '<div class="cv5-set"><span>👑 <b>' + esc(o.n) + '</b> <span style="color:#f6c453">' + '★★★★★'.slice(0, L) + '</span><span class="dim">' + '☆☆☆☆☆'.slice(0, MAXL - L) + ' +' + L + '</span><br><span class="dim" style="font-size:11.5px">' + (id[0] === 'b' ? '타자' : '투수') + ' · 남은 ' + avail(id) + '장 · ' + esc(String(o.note || '').replace(/^👑\s*/, '').slice(0, 40)) + '</span></span>'
+        + (L >= MAXL ? '<span class="dim">최고</span>' : '<button class="btn' + (target === id ? '' : ' ghost') + '" style="width:auto;min-height:44px;padding:0 12px" onclick="openCrownUpV1753(\'' + id + '\')">올리기</button>') + '</div>'; };
+      var h = '<div class="top"><div class="pname">👑 왕관 업그레이드</div><button class="close" onclick="openCardsV1745(\'dex\')">✕</button></div>'
+        + '<div class="hint" style="margin:4px 0 10px">같은 종류 왕관(타자 ↔ 타자 · 투수 ↔ 투수) 1장을 재료로 써서 +1. 최대 +' + MAXL + '. 재료 카드는 도감에 남고 남은 장수만 줄어요. ⭐ 특별 선수로 데려오면 +1마다 능력 +' + PER + '.</div>';
+      if(target && p[target]){
+        var mats = crowns(target[0]).filter(function(id){ return avail(id) - (id === target ? 1 : 0) > 0; });
+        h += '<div class="reveal" style="margin-bottom:8px">👑 <b>' + esc(p[target].n) + '</b> +' + lv(target) + ' → +' + (lv(target) + 1) + ' — 재료로 쓸 ' + (target[0] === 'b' ? '타자' : '투수') + ' 왕관을 고르세요</div>'
+          + (mats.length ? mats.map(function(id){ return '<div class="cv5-set"><span>👑 ' + esc(p[id].n) + (id === target ? ' <span class="dim">(같은 카드)</span>' : '') + '<br><span class="dim" style="font-size:11.5px">남은 ' + avail(id) + '장' + (lv(id) ? ' · 지금 +' + lv(id) + ' (재료로 쓰면 이 단계는 그대로)' : '') + '</span></span><button class="btn" style="width:auto;min-height:44px;padding:0 12px" onclick="crownUseV1753(\'' + target + '\',\'' + id + '\')">재료로 쓰기</button></div>'; }).join('')
+            : '<div class="hint">재료로 쓸 ' + (target[0] === 'b' ? '타자' : '투수') + ' 왕관이 없어요 — 팩에서 왕관을 더 모아요</div>')
+          + '<button class="btn ghost" style="margin:8px 0 12px" onclick="openCrownUpV1753()">← 왕관 목록</button>';
+      }
+      var bat = mine.filter(function(id){ return id[0] === 'b'; }), pit = mine.filter(function(id){ return id[0] === 'p'; });
+      h += '<div class="sh">타자 왕관 ' + bat.length + '</div>' + (bat.map(row).join('') || '<div class="hint">없음</div>')
+        + '<div class="sh" style="margin-top:12px">투수 왕관 ' + pit.length + '</div>' + (pit.map(row).join('') || '<div class="hint">없음</div>')
+        + '<button class="btn ghost" style="margin-top:12px" onclick="openCardsV1745(\'dex\')">🃏 도감으로</button>';
+      var sh = sheet(h); if(sh) sh.scrollTop = 0;
+    }catch(e){ console.error(VER, e); }
+  };
+  window.crownUseV1753 = function(target, mat){
+    try{
+      var p = P(), c = C(); if(!c || !p[target] || !p[mat] || target[0] !== mat[0] || p[target].s !== 6 || p[mat].s !== 6) return;
+      if(lv(target) >= MAXL) return;
+      if(avail(mat) - (mat === target ? 1 : 0) <= 0) return;
+      (window.showConfirm || function(m, f){ if(confirm(m)) f(); })('👑 ' + p[mat].n + ' 카드 1장을 재료로 써서 👑 ' + p[target].n + ' +' + (lv(target) + 1) + '?\n재료 카드는 도감에 남고 남은 장수가 1 줄어요.', function(){
+        if(lv(target) >= MAXL || avail(mat) - (mat === target ? 1 : 0) <= 0) return;
+        c.crownUsedV1753 = c.crownUsedV1753 || {}; c.crownLvV1753 = c.crownLvV1753 || {};
+        c.crownUsedV1753[mat] = (c.crownUsedV1753[mat] || 0) + 1;
+        c.crownLvV1753[target] = lv(target) + 1;
+        try{ save(); }catch(_){ }
+        window.openCrownUpV1753();
+        try{ (window.showAlert || alert)('👑 ' + p[target].n + ' +' + lv(target) + '!'); }catch(_){ }
+      });
+    }catch(e){ console.error(VER, e); }
+  };
 })();
 </script>
 </body>
