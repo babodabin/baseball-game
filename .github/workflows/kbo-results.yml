@@ -1,0 +1,30 @@
+# KBO 실제 경기 결과를 매일 밤 data/results.json 에 받아 둠 (형 2026-12-25 — 실제로 우리 팀이 이긴 날은 카드 팩 +1)
+# 시즌(3~11월) 동안 한국 시간 밤 11시 30분 · 새벽 3시에 돌고, 바뀐 게 있을 때만 커밋. 손으로 돌리려면 Actions → Run workflow
+name: kbo-results
+on:
+  schedule:
+    - cron: '30 14 * 3-11 *'
+    - cron: '0 18 * 3-11 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kbo-results
+  cancel-in-progress: false
+jobs:
+  results:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tools/kbo_results.js
+      - name: commit if changed
+        run: |
+          if git diff --quiet -- data/results.json; then echo "바뀐 것 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/results.json
+          git commit -m "data: KBO 경기 결과 $(date -u +%F)"
+          git push

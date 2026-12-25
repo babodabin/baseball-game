@@ -1,6 +1,6 @@
 {
-  "name": "우리팀을 만들자",
-  "short_name": "우리팀",
+  "name": "야구단 키우기",
+  "short_name": "야구단 키우기",
   "description": "KBO 구단 경영 시뮬레이션",
   "lang": "ko",
   "start_url": "./index.html",
