@@ -29319,7 +29319,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
       var g = state.owner && state.owner.goal, pr = ownerGoalProgress();
       out += '구단주 신뢰도 <b>' + Math.round(state.owner.trust) + '</b>/100 · 선수단 분위기 <b>' + teamMood() + '</b>/100 (' + moodLabel(teamMood()) + ')'
         + (g ? '<br><span class="dim">구단주 목표: ' + esc(g.label) + ' · 지금 ' + esc(pr.text) + (pr.done ? ' ✅' : '') + '</span>' : '');
-      if(typeof window.condBoostV1750 === 'function' && state.mode === 'live'){ var cb = window.condBoostV1750(); out += '<br>선수 컨디션 <b style="color:' + (cb.v > 0 ? '#77D69B' : cb.v < 0 ? '#E4573D' : '#C9D6CD') + '">' + (cb.v > 0 ? '+' : '') + cb.v + '</b> <span class="dim">' + (cb.why.length ? cb.why.join(' · ') : '구단주 70 · 분위기 70 · 관중 1만8천 넘으면 +1씩') + '</span>'; }
+      if(typeof window.condBoostV1750 === 'function' && state.mode === 'live'){ var cb = window.condBoostV1750(); out += '<br>선수 컨디션 <b style="color:' + (cb.v > 0 ? '#77D69B' : cb.v < 0 ? '#E4573D' : '#C9D6CD') + '">' + (cb.v > 0 ? '+' : '') + cb.v + '</b> <span class="dim">' + (cb.why.length ? cb.why.join(' · ') : '구단주 80 · 분위기 80 · 관중 2만 넘으면 +1씩') + '</span>'; }
     }catch(_){ out += '<span class="dim">정보를 불러오지 못했습니다.</span>'; }
     out += '</div><button class="btn ghost" onclick="openClubStatusV104()">구단 현황 자세히 (기록실·뉴스)</button></div>';
     var fac = '';
@@ -29391,7 +29391,7 @@ header{padding:calc(13px + env(safe-area-inset-top)) 18px 13px;background:#06120
     /* v1.7.48 운영 정리(형 2026-12-25) — 실황: 구단 경영 · 1군 선수 훈련(포지션 업그레이드) · 타격 코치 · 투수 코치 · 시즌 고르기 · 특별 선수 (2군 · 계약 칸 없앰) */
     if(state.mode === 'live' && typeof window.openPosUpV1749 === 'function'){
       /* 형(2026-12-25): 특별 선수는 위쪽(구단 경영 바로 다음) */
-      if(typeof window.openKeepV1748 === 'function' && typeof window.seasonPickYearV1748 === 'function' && window.seasonPickYearV1748()) main.appendChild(tile('⭐', '특별 선수', '모은 카드에서 2명', "openKeepV1748()"));
+      if(typeof window.openKeepV1748 === 'function') main.appendChild(tile('⭐', '특별 선수', '모은 카드에서 2명 · 다음 시즌부터', "openKeepV1748()"));
       main.appendChild(tile('🏋️', '1군 선수 훈련', (function(){ try{ var q = window.posUpPtsV1749(); return q.stove ? '스토브리그 · 남은 ' + q.pts + '번' : '스토브리그에 훈련'; }catch(_){ return '포지션별 업그레이드'; } })(), "openPosUpV1749()"));
       main.appendChild(tile('🏏', '타격 코치', '타격 · 장타 · 선구안', "openCoachV1749('batCoach')"));
       main.appendChild(tile('⚾', '투수 코치', '제구 · 변화구 · 체력', "openCoachV1749('pitCoach')"));
@@ -39508,7 +39508,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-12-25","season":2026,"moves":[["HH","LG"
         if(/\(\d+\)$/.test(String(p[1])) ? (t[x[1]] || []).some(function(q){ return q && (q[0] === p[0] || q[1] === p[1]); }) : find(t, x[1], p[0], p[1]) >= 0) return;
         t[x[1]].push(p); if(!t.age) t.age = {bat:[], pit:[]}; (t.age[x[1]] = t.age[x[1]] || []).push(+x[2] || 25);
         level(x[0], x[1], p, 'second'); reset(x[0]);
-        log(x[0], '🆕 ' + p[0] + ' (' + p[2] + (p[8] === 'asia' || p[9] === 'asia' ? ' · 아시아쿼터' : p[8] === 'foreign' || p[9] === 'foreign' ? ' · 외국인' : '') + ') — 실제 등록 · 2군으로');
+        log(x[0], '🆕 ' + p[0] + ' (' + p[2] + (p[8] === 'asia' || p[9] === 'asia' ? ' · 아시아쿼터' : p[8] === 'foreign' || p[9] === 'foreign' ? ' · 외국인' : '') + ') — 실제 등록 · 새로 합류');   /* 형(2026-12-25): 실황엔 2군 칸이 없어 '2군으로' → '새로 합류' */
       });
       try{ if(typeof window.ensurePlayerSkillsV326 === 'function') window.ensurePlayerSkillsV326(state.players); }catch(_){ }
       state.liveUpdV1737 = U.ver;
@@ -40157,7 +40157,7 @@ window.LIVE_UPDATE_V1737 = {"ver":"2026-12-25","season":2026,"moves":[["HH","LG"
 /* 어플점검 규칙(2026-11-28): 올릴 때마다 여기 맨 위에 한 줄 [날짜, 버전, 바뀐 것] — 버전은 APP_VERSION 과 같게.
    설정 창 맨 아래 [📜 업데이트 기록] 버튼으로 봄. v1.7.0 이전은 git 기록에만. ?nov1744u 로 끔 */
 var UPDATES = [
-  ['2026-12-25', 'v1.7.48', "📅 시즌 고르기(2015~2026 · 게임 중 운영 칸에서도 · ⭐ 특별 선수 2명은 모은 카드에서 · 그 해 구단 이름) · 운영 정리(1군 선수 훈련 = 포지션 업그레이드, 스토브리그마다 4번 · 타격/투수 코치 칸 · 2군 · 계약 · 연봉 요구 없앰 · 💰 돈 없앰) · 🎯 시즌 목표(경기 화면 · 시즌 시작 전에 고름 · 딱 맞히면 보너스 팩) · 경기 뒤 뉴스는 눌러야(앵커 사진 한 주(6경기)마다 바뀜 · 사진첩에서 여러 장 넣기 · ⚙️ 설정에 📷 뉴스 사진 넣기 · ⚾ 선수 사진도 사진첩에서 · 운영에 📷 선수 사진 칸(뉴스 사진 넣기와 따로) · 선수 창에 사진 넣기 · 스포츠 뉴스 사진 크게) · 어플 이름 · 제목 야구단 키우기 · 새 아이콘 · 시즌 끝 화면에 우승팀 로고 · 골든글러브(이번 시즌 기록 + 실제) · 처음에 쉬운 버전 · 어려운 버전 · 구단주 · 분위기 · 관중 → 선수 컨디션 · 🃏 팩 = 실제 하루 1팩(일주일치) + 실제로 이긴 날 +1 + 게임 카드(경기 3/1 · 주 10/5 · 달 30/10 · 시즌 100/50장) · 👑 왕관(MVP · 영구결번 · 레전드 · 골든글러브, 4~6달에 1장 · 시작 왕관 고르기) · 별 비율 10구단 같게 · 조각 없앰 · 팩 1 · 10 · 100개 열기 · 자동 열기 · 도감에 👑 왕관 카드 누구인지 보이기"],
+  ['2026-12-25', 'v1.7.48', "📅 시즌 고르기(2015~2026 · 게임 중 운영 칸에서도 · ⭐ 특별 선수 2명은 모은 카드에서(실황도) · 그 해 구단 이름) · 운영 정리(1군 선수 훈련 = 포지션 업그레이드, 스토브리그마다 4번 · 타격/투수 코치 칸 · 2군 · 계약 · 연봉 요구 없앰 · 💰 돈 없앰) · 🎯 시즌 목표(경기 화면 · 시즌 시작 전에 고름 · 딱 맞히면 보너스 팩) · 경기 뒤 뉴스는 눌러야(앵커 사진 한 주(6경기)마다 바뀜 · 사진첩에서 여러 장 넣기 · ⚙️ 설정에 📷 뉴스 사진 넣기 · ⚾ 선수 사진도 사진첩에서 · 운영에 📷 선수 사진 칸(뉴스 사진 넣기와 따로) · 선수 창에 사진 넣기 · 스포츠 뉴스 사진 크게) · 어플 이름 · 제목 야구단 키우기 · 새 아이콘 · 시즌 끝 화면에 우승팀 로고 · 골든글러브(이번 시즌 기록 + 실제) · 처음에 쉬운 버전 · 어려운 버전 · 구단주 · 분위기 · 관중 → 선수 컨디션 · 🃏 팩 = 실제 하루 1팩(일주일치) + 실제로 이긴 날 +1 + 게임 카드(경기 3/1 · 주 10/5 · 달 30/10 · 시즌 100/50장) · 👑 왕관(MVP · 영구결번 · 레전드 · 골든글러브, 4~6달에 1장 · 시작 왕관 고르기) · 별 비율 10구단 같게 · 조각 없앰 · 팩 1 · 10 · 100개 열기 · 자동 열기 · 도감에 👑 왕관 카드 누구인지 보이기"],
   ['2026-12-25', 'v1.7.47', "실황은 선수가 안 늙어서 선수 화면의 나이 단계(성장기 · 전성기 · 유지기 · 쇠퇴기) · 성장 유형 · 성장 전망 · 육성 등급 표시를 뺌"],
   ['2026-12-25', 'v1.7.46', "🃏 카드 2단계: 1982~2026 옛 선수 카드(구단마다 300~850장 · 시대별로 시즌마다 열림 · 레전드 스페셜판) · 📡 실황 선수단 업데이트(2026-12-25): 겨울 이적 6건(구자욱 삼성→SSG · 박시후 SSG→삼성 · 홍창기 LG→KIA · 박민 KIA→LG · 김호령 KIA→키움 · 박동원 LG→두산) · 시즌 막판 1군 선수 3명 추가(박준영 · 안재연 · 이성규)"],
   ['2026-12-25', 'v1.7.45', "🃏 카드 모으기 1단계: 아래 메뉴 맨 앞 카드 · 우리 구단 선수 카드 · 팩 열기(6경기마다 · 10승마다 · 시즌 끝 순위) · 도감 · 별 ★1~5 · 좋은 시즌 카드 · 세트 보상"],
@@ -41105,17 +41105,23 @@ var UPDATES = [
     if(r){ var a = [], y0 = +r[1], y1 = Math.min(+r[2], MAX); for(var y = y0; y <= y1; y++) a.push(y); return a; }
     var y1m = /(\d{4})/.exec(note); return y1m ? [+y1m[1]] : [];
   }
+  /* 형(2026-12-25): 실황(시즌 고르기 아님)에도 특별 선수 — state.keepLiveV1751 = {keep:{bat,pit}}, 다음 시즌(새 시즌 열 때)부터 우리 명단에 ⭐ */
+  function LK(){ try{ if(!state || state.mode !== 'live' || SP()) return null; return state.keepLiveV1751 = state.keepLiveV1751 || {keep:{}}; }catch(_){ return null; } }
+  function KS(){ return SP() || LK(); }
+  window.keepStoreV1751 = KS;
   function pidOf(id){ var m = /^[bp](\d+)/.exec(id); return m ? m[1] : null; }
   function score(k, row){ return k === 'bat' ? (+row[4] || 0) + (+row[5] || 0) + (+row[6] || 0) * .5 + (+row[7] || 0) * .5 + (+row[8] || 0) * .5 : (+row[5] || 0) + (+row[6] || 0) + (+row[7] || 0) * .5 + ((+row[4] || 140) - 140) * .5; }
   function starTxt(n){ return n >= 6 ? '👑' : '★★★★★'.slice(0, n); }
   window.openKeepV1748 = function(all){
     try{
-      var S = SP(); if(!S) return;
+      var S = KS(); if(!S) return;
       var K = S.keep || {}, sh = document.getElementById('sheet'), mk = document.getElementById('mask'); if(!sh) return;
       var CV = window.cardsV1745, P = CV && CV.POOL ? CV.POOL() : {}, own = (CV && CV.C ? CV.C().own : {}) || {};
       var list = function(k){
         var ch = k === 'bat' ? 'b' : 'p';
-        var ids = Object.keys(own).filter(function(id){ return own[id] > 0 && P[id] && id[0] === ch && pidOf(id) && cardYears(id, P[id]).length; });
+        /* 실황은 지금 우리 팀에 있는 선수 카드는 빼기(이미 명단에 있어서 데려와도 그대로) */
+        var here = {}; if(!SP()){ try{ var tm = getTeam(state.myTeam); (tm[k] || []).forEach(function(q){ if(!/^⭐/.test(String(q[0]))) here[String(q[1] || q[0]).replace(/\s*\(.*\)$/, '')] = 1; }); }catch(_){ } }
+        var ids = Object.keys(own).filter(function(id){ return own[id] > 0 && P[id] && id[0] === ch && pidOf(id) && cardYears(id, P[id]).length && !here[String(P[id].n)]; });
         ids.sort(function(x, y){ return (P[y].s - P[x].s) || String(P[x].n).localeCompare(String(P[y].n)); });
         var n = ids.length, show = all ? ids : ids.filter(function(id, j){ return j < 30 || (K[k] && K[k].card === id); });
         if(!n) return '<div class="hint" style="margin:4px 0">아직 ' + (k === 'bat' ? '타자' : '투수') + ' 카드가 없어요 — 🃏 카드에서 팩을 열어 모아요</div>';
@@ -41126,7 +41132,7 @@ var UPDATES = [
       };
       var cur = function(k){ var x = K[k]; return x && x.p ? ' · ⭐ ' + esc(String(x.p[1]).replace(/^⭐/, '')) + (x.year ? ' (' + x.year + ' 실력)' : '') : ''; };
       sh.innerHTML = '<div class="top"><div class="pname">⭐ 특별 선수</div><button class="close" onclick="closeSheet()">✕</button></div>'
-        + '<div class="hint" style="margin:4px 0 10px">내가 모은 카드 중에서 다음 시즌(' + (curYear() + 1 > MAX ? MAX : curYear() + 1) + ')에 데려갈 선수 — 타자 1명 · 투수 1명. 시즌판은 그 해 실력, 기본판은 대표 해, 👑 왕관은 가장 좋았던 해 실력으로 와요.</div>'
+        + '<div class="hint" style="margin:4px 0 10px">내가 모은 카드 중에서 다음 시즌' + (SP() ? '(' + (curYear() + 1 > MAX ? MAX : curYear() + 1) + ')' : '') + '에 데려갈 선수 — 타자 1명 · 투수 1명. 시즌판은 그 해 실력, 기본판은 대표 해, 👑 왕관은 가장 좋았던 해 실력으로 와요.</div>'
         + '<div class="sh">타자' + cur('bat') + '</div>' + list('bat')
         + '<div class="sh" style="margin-top:12px">투수' + cur('pit') + '</div>' + list('pit')
         + '<button class="btn ghost" style="margin-top:12px" onclick="closeSheet()">닫기</button>';
@@ -41137,7 +41143,7 @@ var UPDATES = [
   var busyKeep = false;
   window.keepPickV1748 = function(k, id){
     try{
-      var S = SP(); if(!S || busyKeep) return;
+      var S = KS(); if(!S || busyKeep) return;
       var CV = window.cardsV1745, P = CV && CV.POOL ? CV.POOL() : {}, o = P[id], pid = pidOf(id); if(!o || !pid) return;
       var ys = cardYears(id, o); if(!ys.length) return;
       busyKeep = true;
@@ -41158,6 +41164,29 @@ var UPDATES = [
       }).catch(function(e){ busyKeep = false; console.error(VER, e); });
     }catch(e){ busyKeep = false; console.error(VER, e); }
   };
+  function liveKeepApply(){
+    try{
+      var L = LK(); if(!L || !state.players || !state.myTeam) return;
+      var T = state.players[state.myTeam]; if(!T || !T.bat || !T.pit) return;
+      T.age = T.age || {bat:[], pit:[]};
+      ['bat', 'pit'].forEach(function(k){
+        /* 지난 시즌 ⭐ 는 빼고 */
+        for(var i = T[k].length - 1; i >= 0; i--){ if(/^⭐/.test(String(T[k][i] && T[k][i][0]))){ T[k].splice(i, 1); if(T.age[k]) T.age[k].splice(i, 1); } }
+        var x = L.keep && L.keep[k]; if(!x || !x.p) return;
+        var nm0 = String(x.p[1]).replace(/^⭐ ?/, '');
+        if(T[k].some(function(q){ return String(q[1]).replace(/^⭐ ?/, '') === nm0 || String(q[0]) === nm0; })) return;   /* 이미 우리 팀에 있음 */
+        var arr = x.p.slice(0, k === 'bat' ? 9 : 8); arr[0] = arr[1] = nm0; arr[0] = '⭐' + nm0;
+        T[k].push(arr); if(T.age[k]) T.age[k].push(x.age || 30);
+        try{ if(typeof ensureSquadState === 'function' && typeof squadKey === 'function'){ ensureSquadState(); state.squadLevel[state.myTeam] = state.squadLevel[state.myTeam] || {}; state.squadLevel[state.myTeam][squadKey(k, arr)] = 'first'; } }catch(_){ }
+      });
+      try{ if(state.lineups) state.lineups[state.myTeam] = null; if(state.rotOrder) state.rotOrder[state.myTeam] = null; if(state.pitchPlan) state.pitchPlan[state.myTeam] = null; }catch(_){ }
+    }catch(e){ console.error(VER, e); }
+  }
+  var baseNewLK = window.newSeason;
+  if(typeof baseNewLK === 'function'){
+    var nsl = function(){ var r = baseNewLK.apply(this, arguments); try{ if(LK() && state.season && !(state.season.day > 0)) liveKeepApply(); }catch(_){ } return r; };
+    window.newSeason = nsl; try{ newSeason = nsl; }catch(_){ }
+  }
   /* 그 해 구단 이름(넥센 · SK · 해태 · OB · 빙그레 · MBC) — 시즌 고르기 저장에서만, 다른 저장은 원래 이름 */
   var ORIG = {};
   function eraTeamName(id, y){
@@ -41426,9 +41455,9 @@ var UPDATES = [
     if(CB.key === key) return CB;
     if(hard()){ CB = {key:key, v:0, why:['어려운 버전 — 보너스 없음']}; return CB; }
     var v = 0, why = [];
-    try{ var tr = +(state.owner && state.owner.trust); if(tr >= 70){ v++; why.push('구단주 +1'); } else if(tr < 35){ v--; why.push('구단주 −1'); } }catch(_){ }
-    try{ var md = teamMood(); if(md >= 70){ v++; why.push('분위기 +1'); } else if(md < 40){ v--; why.push('분위기 −1'); } }catch(_){ }
-    try{ var at = estimateAttendance(); if(at >= 18000){ v++; why.push('관중 +1'); } }catch(_){ }
+    try{ var tr = +(state.owner && state.owner.trust); if(tr >= 80){ v++; why.push('구단주 +1'); } else if(tr < 35){ v--; why.push('구단주 −1'); } }catch(_){ }
+    try{ var md = teamMood(); if(md >= 80){ v++; why.push('분위기 +1'); } else if(md < 40){ v--; why.push('분위기 −1'); } }catch(_){ }
+    try{ var at = estimateAttendance(); if(at >= 20000){ v++; why.push('관중 +1'); }   /* 형(2026-12-25 쉬운 버전이 너무 쉬움): 70·70·1만8천 → 80·80·2만 */ }catch(_){ }
     CB = {key:key, v:v, why:why}; return CB;
   }
   window.condBoostV1750 = function(){ try{ return live() ? boost() : {v:0, why:[]}; }catch(_){ return {v:0, why:[]}; } };
