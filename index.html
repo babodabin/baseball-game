@@ -37631,7 +37631,7 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
       h.classList.add('hdr-v1729');
       var sp = stadiumPhoto(); h.style.setProperty('--hdr-bg-v1729', sp ? 'url("' + sp + '")' : STAD);
       var t = h.querySelector('.tick-v1729');
-      if(!t){ t = document.createElement('div'); t.className = 'tick-v1729'; t.setAttribute('role', 'button'); t.onclick = function(){ window.openNewsV1729(); }; t.innerHTML = '<span class="tg">📺 NEWS</span><span class="vw"><span class="rn"></span></span><span class="new"></span>'; h.appendChild(t); }
+      if(!t){ t = document.createElement('div'); t.className = 'tick-v1729'; t.setAttribute('role', 'button'); t.onclick = function(){ try{ if(state && state.mode === 'live' && state.season && typeof gotoNav === 'function'){ gotoNav('game'); var m = document.querySelector('main'); if(m) m.scrollTop = 0; return; } }catch(_){ } window.openNewsV1729(); }; t.innerHTML = '<span class="tg">📺 NEWS</span><span class="vw"><span class="rn"></span></span><span class="new"></span>'; h.appendChild(t); }
       updateTicker();
     }catch(e){ console.error(V + ' 맨 위 띠:', e); }
   }
@@ -38233,15 +38233,15 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
     /* 형(2026-12-25): 경기 탭 = 검은 스포츠 뉴스 화면 — 큰 앵커 사진 · 앵커 멘트 → 지난 경기 점수 · 수훈 선수 → 순위 → 다음 일정 → 다음 경기(아래 큰 칸) */
     var it = news().items.find(function(x){ return x.type === 'game'; }), h = '<div class="hub-v1730 nb-v1760">', me = state.myTeam;
     h += '<div class="onair"><span class="dot"></span> SPORTS NEWS' + (it ? ' · ' + it.day + '경기째' : '') + '</div>';
-    h += '<div class="big" onclick="openNewsV1729(' + (it ? it.id : '') + ')"><div class="ph" data-anc1730="1"></div></div>';
+    h += '<div class="big"><div class="ph" data-anc1730="1"></div></div>';   /* 형(2026-12-26): 누르면 또 뉴스 창이 열리던 것 — 경기 탭 안에 다 합침 */
     if(it && it.box){
       var home = it.box.home, away = it.box.away, R = it.box.R;
       h += '<div class="say">' + esc(it.title.replace(/^⚾ /, '')) + (it.hero ? ' 오늘의 선수는 <b>' + esc(it.hero.name) + '</b>!' : '') + '</div>'
-        + '<div class="card" onclick="openNewsV1729(' + it.id + ')">'
+        + '<div class="card" onclick="' + (typeof window.openGameDetailV1734 === 'function' ? 'openGameDetailV1734(' + it.id + ')' : '') + '">'
         + '<div class="sc"><span class="t">' + logo(away, 24) + ' <b>' + esc(tn(away)) + '</b></span><span class="n mid">' + R.away + ' : ' + R.home + '</span><span class="t"><b>' + esc(tn(home)) + '</b> ' + logo(home, 24) + '</span></div>'
         + '<div class="dim" style="margin-top:4px">안타 ' + it.box.H.away + ' : ' + it.box.H.home + ' · 실책 ' + it.box.E.away + ' : ' + it.box.E.home + '　<span class="res ' + it.res + '">' + (it.res === 'W' ? '승' : it.res === 'L' ? '패' : '무') + '</span></div>'
         + (it.hero ? '<div style="font-size:12.5px;margin-top:4px">⭐ ' + esc(it.hero.name) + ' — ' + esc(it.hero.text) + '</div>' : '')
-        + '<div class="dim" style="margin-top:6px;font-size:12px">눌러서 스포츠 뉴스 전체 보기 ›</div></div>';
+        + '<div class="dim" style="margin-top:6px;font-size:12px">눌러서 경기 내용(이닝별 · 기록) 보기 ›</div></div>';
     } else h += '<div class="say">새 시즌이 시작됩니다! 첫 경기를 기다리고 있어요.</div>';
     /* 순위(위 5팀 + 우리) */
     try{
@@ -38257,6 +38257,10 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
       for(var d = d0; d < s2.sched.length && list.length < 4; d++){ var m = (s2.sched[d] || []).find(function(x){ return x.home === me || x.away === me; }); if(m) list.push({d:d, m:m}); }
       if(list.length > 1) h += '<div class="kk">📅 다음 일정</div><div class="card st">' + list.slice(1).map(function(x){ var opp = x.m.home === me ? x.m.away : x.m.home; return '<div class="row"><span>' + (x.d + 1) + '경기째 · ' + (x.m.home === me ? '홈' : '원정') + '</span><span>vs ' + logo(opp, 16) + ' ' + esc(tn(opp)) + '</span></div>'; }).join('') + '</div>';
     }catch(_){ }
+    /* 예전 스포츠 뉴스 창에 있던 것: 리그 소식 · 지난 소식 · 기록실 · 시상식 · 사진 */
+    try{ var lg = window.newsLeagueV1761 ? window.newsLeagueV1761() : ''; if(lg) h += '<div class="kk">📰 리그 소식</div><div class="card st">' + lg + '</div>'; }catch(_){ }
+    try{ var rc = window.newsRecentV1761 ? window.newsRecentV1761(it ? it.id : null) : ''; if(rc) h += rc.replace('class="seg list"', 'class="seg list card st"'); }catch(_){ }
+    h += '<div class="nbtn-v1761">' + (typeof window.openRecordRoomV1729 === 'function' ? '<button type="button" onclick="openRecordRoomV1729()">🏛 기록실</button>' : '') + (typeof window.openAwardsV1733 === 'function' ? '<button type="button" onclick="openAwardsV1733()">🏆 시상식</button>' : '') + (typeof window.openNewsPhotosV1729 === 'function' ? '<button type="button" onclick="openNewsPhotosV1729()">📷 사진</button>' : '') + '</div>';
     return h + '<div class="kk">⏭ 다음 경기</div></div>';
   }
   function nextHtml(glance){
@@ -39017,6 +39021,8 @@ html.progbar-v175 #autoRunV16,html.progbar-v175 #playBtn,html.progbar-v175 #newG
     if(!A.length) return '<div class="dim">리그 소식이 없습니다.</div>';
     return A.map(function(x){ return '<div class="row"><span>' + esc(x.title) + '</span><span class="dim">' + esc(x.when || '') + '</span></div>'; }).join('');
   }
+  window.newsLeagueV1761 = function(){ try{ return league(); }catch(_){ return ''; } };
+  window.newsRecentV1761 = function(id){ try{ return recent(id); }catch(_){ return ''; } };
   function recent(skipId){
     var B = nbox(), L = B ? B.items.filter(function(x){ return x.id !== skipId; }).slice(0, 8) : [];
     if(!L.length) return '';
@@ -41720,6 +41726,11 @@ body.live-ui-v1747 #scr-game{background:#000;min-height:100%;border-radius:0}
 .nb-v1760 .card.st .row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.05)}
 .nb-v1760 .card.st .row.me{color:#F6C453;font-weight:800}
 .nb-v1760 .kk{color:#F4C45E}
+.nb-v1760 .seg.list{margin-top:10px;padding:8px 10px;border-radius:10px}
+.nb-v1760 .seg.list .sh{color:#F4C45E;font-size:11px;letter-spacing:.8px;font-weight:800;margin-bottom:4px}
+.nb-v1760 .seg.list button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:#DCE6E0;padding:10px 6px;min-height:44px;font-size:12.5px}
+.nbtn-v1761{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}
+.nbtn-v1761 button{min-height:46px;border-radius:12px;border:1px solid rgba(244,196,94,.35);background:#0f1519;color:#F4C45E;font-weight:800;font-size:13px}
 </style>
 <style id="game-goal-v1751-css">
 .goal-v1751{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(244,196,94,.08);border:1px solid rgba(244,196,94,.35)}
